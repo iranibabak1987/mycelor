@@ -24,6 +24,7 @@
   a { color: inherit; text-decoration: none; }
   .wrap { width: min(900px, 90%); margin: auto; padding: 40px 0; }
   
+  /* هدر */
   .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; flex-wrap: wrap; gap: 20px; }
   .back-btn { display: inline-flex; padding: 10px 15px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 7px; font-size: 14px; transition: 0.3s; color: var(--muted); }
   .back-btn:hover { background: var(--green-light); color: var(--green); border-color: var(--green); }
@@ -32,6 +33,7 @@
   .logo-area img { width: 60px; height: 60px; border-radius: 12px; border: 1px solid var(--border); padding: 5px; background: white; }
   h1 { font-size: 32px; margin: 0; color: var(--text); letter-spacing: -0.04em; }
   
+  /* دکمه اینستاگرام */
   .btn-insta-small {
     display: inline-flex;
     align-items: center;
@@ -51,23 +53,78 @@
     opacity: 0.95;
   }
   
-  .slider-container { position: relative; width: 100%; max-width: 200px; margin: 20px auto; overflow: hidden; border-radius: 15px; border: 2px solid var(--border); box-shadow: 0 10px 25px rgba(0,0,0,0.08); aspect-ratio: 9/19; background: #000; }
+  /* بخش مدیا (ویدیو و اسلایدر) */
+  .media-container { 
+    position: relative; 
+    width: 100%; 
+    max-width: 200px; 
+    margin: 20px auto; 
+    border-radius: 15px; 
+    border: 2px solid var(--border); 
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08); 
+    overflow: hidden; 
+    background: #000; 
+    aspect-ratio: 9/19; 
+  }
+  
+  /* استایل ویدیو */
+  #intro-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  
+  /* دکمه پخش شیک روی ویدیو */
+  .play-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 20;
+    transition: 0.3s;
+  }
+  .play-overlay:hover { background: rgba(0,0,0,0.2); }
+  .play-icon {
+    width: 60px; height: 60px;
+    background: rgba(255,255,255,0.9);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    transition: 0.3s;
+  }
+  .play-overlay:hover .play-icon { transform: scale(1.1); background: white; }
+  .play-icon svg { margin-left: 5px; color: var(--green); }
+
+  /* استایل اسلایدر عکس‌ها (پنهان در ابتدا) */
+  #slider-wrapper {
+    display: none; /* در ابتدا مخفی است */
+    width: 100%;
+    height: 100%;
+  }
   .slider { display: flex; transition: transform 0.4s ease-in-out; height: 100%; }
   .slider img { width: 100%; height: 100%; object-fit: cover; flex-shrink: 0; }
   
+  /* دکمه‌های اسلایدر */
   .slider-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.85); color: var(--text); border: none; font-size: 14px; padding: 8px 12px; cursor: pointer; border-radius: 50%; z-index: 10; transition: 0.3s; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
   .slider-btn:hover { background: var(--green); color: white; }
   .prev { left: 8px; }
   .next { right: 8px; }
   
+  /* محتوا */
   h2 { color: var(--text); font-size: 24px; margin-top: 40px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
   p { color: var(--muted); font-size: 16px; }
   
+  /* ویژگی‌ها */
   .features { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
   .feature-item { background: var(--card-bg); border: 1px solid var(--border); padding: 18px; border-radius: 10px; display: flex; align-items: center; gap: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.02); }
   .feature-item svg { color: var(--green); width: 24px; height: 24px; flex-shrink: 0; }
   .feature-item span { font-weight: 600; font-size: 14px; }
   
+  /* بخش دکمه‌ها */
   .download-section { margin-top: 50px; text-align: center; background: var(--card-bg); padding: 40px 20px; border-radius: 15px; border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.03); }
   .download-grid { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-top: 25px; }
   
@@ -107,15 +164,31 @@
 
   <p style="text-align: center; font-size: 18px; color: var(--text);">The ultimate football management experience. Build your squad, manage tactics, and dominate the leagues.</p>
 
-  <div class="slider-container">
-    <div class="slider" id="slider">
-      <img src="sfm-screen1.png" alt="SFM Home Screen">
-      <img src="sfm-screen2.png" alt="SFM Tactics">
-      <img src="sfm-screen3.png" alt="SFM Squad">
-      <img src="sfm-screen4.png" alt="SFM Stadium Upgrade">
+  <!-- بخش ترکیبی ویدیو و اسلایدر -->
+  <div class="media-container">
+    
+    <!-- ویدیو (در ابتدا نمایش داده می‌شود) -->
+    <video id="intro-video" src="sfm-trailer.mp4" playsinline></video>
+    
+    <!-- پوشش دکمه پخش (چون مرورگرها اجازه پخش خودکار با صدا را نمی‌دهند) -->
+    <div class="play-overlay" id="play-btn" onclick="playIntroVideo()">
+      <div class="play-icon">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </div>
     </div>
-    <button class="slider-btn prev" onclick="moveSlide(-1)">&#10094;</button>
-    <button class="slider-btn next" onclick="moveSlide(1)">&#10095;</button>
+
+    <!-- اسلایدر عکس‌ها (در ابتدا مخفی است) -->
+    <div id="slider-wrapper">
+      <div class="slider" id="slider">
+        <img src="sfm-screen1.png" alt="SFM Home Screen">
+        <img src="sfm-screen2.png" alt="SFM Tactics">
+        <img src="sfm-screen3.png" alt="SFM Squad">
+        <img src="sfm-screen4.png" alt="SFM Stadium Upgrade">
+      </div>
+      <button class="slider-btn prev" onclick="moveSlide(-1)">&#10094;</button>
+      <button class="slider-btn next" onclick="moveSlide(1)">&#10095;</button>
+    </div>
+
   </div>
 
   <h2>Game Features</h2>
@@ -166,6 +239,26 @@
 </div>
 
 <script>
+  // تابع پخش ویدیو
+  function playIntroVideo() {
+    var video = document.getElementById('intro-video');
+    var overlay = document.getElementById('play-btn');
+    
+    // مخفی کردن دکمه پخش
+    overlay.style.display = 'none';
+    
+    // پخش ویدیو با صدا
+    video.muted = false;
+    video.play();
+  }
+
+  // وقتی ویدیو تموم شد، اسلایدر رو نشون بده
+  document.getElementById('intro-video').addEventListener('ended', function() {
+    document.getElementById('intro-video').style.display = 'none';
+    document.getElementById('slider-wrapper').style.display = 'block';
+  });
+
+  // کدهای اسلایدر
   let currentSlide = 0;
   const slides = document.querySelectorAll('.slider img');
   const totalSlides = slides.length;
