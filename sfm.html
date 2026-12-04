@@ -53,7 +53,7 @@
     opacity: 0.95;
   }
   
-  /* بخش مدیا (ویدیو و اسلایدر) */
+  /* بخش مدیا */
   .media-container { 
     position: relative; 
     width: 100%; 
@@ -75,11 +75,17 @@
     display: block;
   }
   
-  /* دکمه پخش شیک روی ویدیو */
-  .play-overlay {
+  /* دکمه روشن کردن صدا */
+  .unmute-btn {
     position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.4);
+    top: 10px;
+    right: 10px;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -87,21 +93,11 @@
     z-index: 20;
     transition: 0.3s;
   }
-  .play-overlay:hover { background: rgba(0,0,0,0.2); }
-  .play-icon {
-    width: 60px; height: 60px;
-    background: rgba(255,255,255,0.9);
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-    transition: 0.3s;
-  }
-  .play-overlay:hover .play-icon { transform: scale(1.1); background: white; }
-  .play-icon svg { margin-left: 5px; color: var(--green); }
+  .unmute-btn:hover { background: rgba(0,0,0,0.8); }
 
-  /* استایل اسلایدر عکس‌ها (پنهان در ابتدا) */
+  /* استایل اسلایدر عکس‌ها */
   #slider-wrapper {
-    display: none; /* در ابتدا مخفی است */
+    display: none; 
     width: 100%;
     height: 100%;
   }
@@ -167,15 +163,13 @@
   <!-- بخش ترکیبی ویدیو و اسلایدر -->
   <div class="media-container">
     
-    <!-- ویدیو (در ابتدا نمایش داده می‌شود) -->
-    <video id="intro-video" src="sfm-trailer.mp4" playsinline></video>
+    <!-- ویدیو با تنظیمات پخش خودکار و بی‌صدا -->
+    <video id="intro-video" src="sfm-trailer.mp4" autoplay muted playsinline></video>
     
-    <!-- پوشش دکمه پخش (چون مرورگرها اجازه پخش خودکار با صدا را نمی‌دهند) -->
-    <div class="play-overlay" id="play-btn" onclick="playIntroVideo()">
-      <div class="play-icon">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-      </div>
-    </div>
+    <!-- دکمه کوچک برای روشن کردن صدا -->
+    <button class="unmute-btn" id="unmute-btn" onclick="toggleSound()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+    </button>
 
     <!-- اسلایدر عکس‌ها (در ابتدا مخفی است) -->
     <div id="slider-wrapper">
@@ -239,22 +233,26 @@
 </div>
 
 <script>
-  // تابع پخش ویدیو
-  function playIntroVideo() {
+  // تابع روشن/خاموش کردن صدا
+  function toggleSound() {
     var video = document.getElementById('intro-video');
-    var overlay = document.getElementById('play-btn');
+    var btn = document.getElementById('unmute-btn');
     
-    // مخفی کردن دکمه پخش
-    overlay.style.display = 'none';
-    
-    // پخش ویدیو با صدا
-    video.muted = false;
-    video.play();
+    if (video.muted) {
+      video.muted = false;
+      // تغییر آیکون به حالت صدا دار
+      btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>';
+    } else {
+      video.muted = true;
+      // تغییر آیکون به حالت بی صدا
+      btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+    }
   }
 
   // وقتی ویدیو تموم شد، اسلایدر رو نشون بده
   document.getElementById('intro-video').addEventListener('ended', function() {
     document.getElementById('intro-video').style.display = 'none';
+    document.getElementById('unmute-btn').style.display = 'none'; // مخفی کردن دکمه صدا
     document.getElementById('slider-wrapper').style.display = 'block';
   });
 
