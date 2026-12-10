@@ -20,7 +20,6 @@
   h1 { font-size: 32px; margin: 0; color: var(--text); letter-spacing: -0.04em; }
   p { color: var(--muted); }
 
-  /* سیستم تب (Tabs) */
   .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
   .tab-btn { padding: 10px 20px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.3s; }
   .tab-btn.active { background: var(--green); color: white; border-color: var(--green); }
@@ -67,7 +66,6 @@
   <h1>3D Studio</h1>
   <p>Customize 3D characters, apply AI face detection, convert FBX to GLB, and more.</p>
 
-  <!-- تب‌ها (حالا ۴ تب داریم) -->
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('avatars', this)">3D Characters</button>
     <button class="tab-btn" onclick="switchTab('image', this)">Image to 3D</button>
@@ -371,7 +369,8 @@
         const object = fbxLoader.parse(e.target.result, '');
         const exporter = new GLTFExporter();
         exporter.parse(object, function(gltf) {
-          const blob = new Blob([JSON.stringify(gltf)], {type: 'text/plain'});
+          // خروجی به صورت GLB (باینری)
+          const blob = new Blob([gltf], {type: 'application/octet-stream'});
           convertedBlobURL = URL.createObjectURL(blob);
           
           document.getElementById('fbx-loader').style.display = 'none';
@@ -381,7 +380,7 @@
           document.getElementById('download-fbx-btn').style.display = 'flex';
         }, function(error) {
           showFbxError('Error exporting GLB: ' + error);
-        }, { binary: false });
+        }, { binary: true }); // true برای خروجی GLB
       } catch (error) {
         showFbxError('Error parsing FBX: ' + error);
       }
@@ -393,7 +392,7 @@
     if (!convertedBlobURL) return;
     const link = document.createElement('a');
     link.href = convertedBlobURL;
-    link.download = 'converted-model.gltf';
+    link.download = 'converted-model.glb'; // پسوند GLB
     link.click();
   }
 
@@ -408,24 +407,26 @@
     if (!currentObject) return;
     const exporter = new GLTFExporter();
     exporter.parse(currentObject, function(gltf) {
-      const blob = new Blob([JSON.stringify(gltf)], {type: 'text/plain'});
+      // برای خروجی GLB از نوع باینری استفاده می‌کنیم
+      const blob = new Blob([gltf], {type: 'application/octet-stream'});
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = currentFileName.replace('.glb', '-custom.gltf');
+      link.download = currentFileName.replace('.glb', '-custom.glb');
       link.click();
-    }, { binary: false });
+    }, { binary: true });
   }
 
   window.downloadImageModel = function() {
     if (!imageMesh) return;
     const exporter = new GLTFExporter();
     exporter.parse(imageMesh, function(gltf) {
-      const blob = new Blob([JSON.stringify(gltf)], {type: 'text/plain'});
+      // خروجی GLB
+      const blob = new Blob([gltf], {type: 'application/octet-stream'});
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = 'my-image-3d.gltf';
+      link.download = 'my-image-3d.glb';
       link.click();
-    }, { binary: false });
+    }, { binary: true });
   }
 
   loadModel('man-base-character-rigged.glb', document.querySelector('.model-btn'));
