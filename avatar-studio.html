@@ -68,7 +68,6 @@
   <h1>3D Studio</h1>
   <p>Your complete workspace for 3D characters, AI faces, and animations.</p>
 
-  <!-- تب‌ها -->
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('avatars', this)">1. 3D Characters</button>
     <button class="tab-btn" onclick="switchTab('face', this)">2. AI Face</button>
@@ -84,7 +83,6 @@
     
     <div class="controls-panel">
       
-      <!-- تب ۱: آواتارها (شامل استاتیک و ریگ) -->
       <div id="section-avatars" class="control-group active-section">
         <div class="info-text">Step 1: Choose a base model (Rigged or Static). You can download this model as a GLB file.</div>
         <label>Select a Character</label>
@@ -115,34 +113,33 @@
         <button class="btn-download" id="download-avatar-btn" onclick="downloadModel()">Download Static Model (GLB)</button>
       </div>
 
-      <!-- تب ۲: هوش مصنوعی و چهره (با قابلیت آپلود آواتار) -->
       <div id="section-face" class="control-group">
         <div class="info-text">Step 2: Upload your photo for AI face detection. You can use the selected model or upload your own custom avatar.</div>
         <label>AI Face Detection & Avatar</label>
         
-        <!-- آپلود آواتار سفارشی -->
         <div class="upload-box" style="padding: 15px; margin-bottom: 15px;" onclick="document.getElementById('customAvatarInput').click()">
           <input type="file" id="customAvatarInput" accept=".glb" onchange="loadCustomAvatar(event)">
           <h4 style="margin: 0; font-size: 14px; color: var(--green);">Upload Custom Avatar (GLB)</h4>
           <p style="font-size: 11px; margin: 5px 0 0 0;">Optional: If you have your own GLB model</p>
         </div>
 
-        <!-- آپلود عکس چهره -->
-        <div class="upload-box" onclick="document.getElementById('faceInput').click()">
+        <div class="upload-box" id="face-upload-box" onclick="document.getElementById('faceInput').click()">
           <input type="file" id="faceInput" accept="image/*" onchange="processFaceImage(event)">
           <h3>Click to Upload Your Face (Photo)</h3>
         </div>
         
         <div class="ai-loader" id="ai-loader">AI is detecting your face...</div>
+        
         <div id="face-preview-container" style="display:none; margin-bottom:20px; text-align:center;">
           <img id="face-preview-img" style="max-width:80px; border-radius:50%; border:3px solid var(--green);">
           <p style="font-size:12px; color:var(--green); font-weight:bold;">Face Detected!</p>
         </div>
+        
         <button class="btn-download" onclick="applyFaceToAvatar()" style="background: #dc2743;" disabled id="apply-face-btn">Apply Face to Character</button>
-        <button class="btn-download" onclick="clearFace()" style="background: var(--muted); margin-top:10px;">Clear Face</button>
+        <!-- دکمه Clear Face حالا همیشه کار می‌کند -->
+        <button class="btn-download" onclick="clearFace()" style="background: var(--muted); margin-top:10px;">Reset / Clear Face</button>
       </div>
 
-      <!-- تب ۳: تبدیل عکس به 3D -->
       <div id="section-image" class="control-group">
         <div class="info-text">Step 3: Upload a 2D image to convert it into a simple 3D plane. Download as GLB.</div>
         <label>Upload 2D Image</label>
@@ -153,7 +150,6 @@
         <button class="btn-download" id="download-img-btn" onclick="downloadImageModel()" disabled>Download 3D Image (GLB)</button>
       </div>
 
-      <!-- تب ۴: تبدیل FBX به GLB -->
       <div id="section-fbx" class="control-group">
         <div class="info-text">Step 4: Convert your external FBX files (like Mixamo) to GLB format for web use.</div>
         <label>FBX to GLB Converter</label>
@@ -166,7 +162,6 @@
         <button class="btn-download" id="download-fbx-btn" onclick="downloadGLB()" style="display:none;">Download Converted GLB</button>
       </div>
 
-      <!-- تب ۵: پلیر انیمیشن -->
       <div id="section-anim" class="control-group">
         <div class="info-text">Step 5: Upload a GLB animation file. Your selected character will move, and you can download the animated GLB.</div>
         <label>Animation Player</label>
@@ -235,29 +230,38 @@
   let mixer = null; 
   const modelLoader = new GLTFLoader();
 
+  // تنظیمات MediaPipe
   let faceDetector;
   async function initAI() {
-    faceDetector = new FaceDetection({locateFile: (file) => {
-      return `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/${file}`;
-    }});
-    faceDetector.setOptions({ model: 'short', minDetectionConfidence: 0.5 });
-    faceDetector.onResults((results) => {
-        document.getElementById('ai-loader').style.display = 'none';
-        if (results.detections.length > 0) {
-            const canvas = document.createElement('canvas');
-            canvas.width = results.image.width;
-            canvas.height = results.image.height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(results.image, 0, 0);
-            const imageData = canvas.toDataURL('image/jpeg', 0.8);
-            localStorage.setItem('userFaceImage', imageData);
-            document.getElementById('face-preview-container').style.display = 'block';
-            document.getElementById('face-preview-img').src = imageData;
-            document.getElementById('apply-face-btn').disabled = false;
-        } else {
-            alert('No face detected. Please try another photo.');
-        }
-    });
+    try {
+      faceDetector = new FaceDetection({locateFile: (file) => {
+        return `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/${file}`;
+      }});
+      faceDetector.setOptions({ model: 'short', minDetectionConfidence: 0.5 });
+      faceDetector.onResults((results) => {
+          document.getElementById('ai-loader').style.display = 'none';
+          // وقتی نتیجه آمد، کادر آپلود را دوباره نشان می‌دهیم
+          document.getElementById('face-upload-box').style.display = 'block'; 
+
+          if (results.detections.length > 0) {
+              const canvas = document.createElement('canvas');
+              canvas.width = results.image.width;
+              canvas.height = results.image.height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(results.image, 0, 0);
+              const imageData = canvas.toDataURL('image/jpeg', 0.8);
+              localStorage.setItem('userFaceImage', imageData);
+              document.getElementById('face-preview-container').style.display = 'block';
+              document.getElementById('face-preview-img').src = imageData;
+              document.getElementById('apply-face-btn').disabled = false;
+          } else {
+              alert('No face detected. Please try another photo.');
+              document.getElementById('apply-face-btn').disabled = true;
+          }
+      });
+    } catch (e) {
+      console.error("AI Init Error:", e);
+    }
   }
   initAI();
 
@@ -274,7 +278,7 @@
       if(currentObject) scene.remove(currentObject);
     } else if (tabName === 'face') {
       document.getElementById('section-face').classList.add('active-section');
-      // مدل فعلی را حفظ می‌کنیم
+      // مدل فعلی حفظ می‌شود
     } else if (tabName === 'fbx') {
       document.getElementById('section-fbx').classList.add('active-section');
       if(currentObject) scene.remove(currentObject);
@@ -310,7 +314,6 @@
     });
   }
 
-  // آپلود آواتار سفارشی در تب ۲
   window.loadCustomAvatar = function(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -370,12 +373,42 @@
   window.processFaceImage = function(event) {
     const file = event.target.files[0];
     if (!file) return;
-    document.getElementById('ai-loader').style.display = 'block';
+    
+    const aiLoader = document.getElementById('ai-loader');
+    const uploadBox = document.getElementById('face-upload-box');
+    
+    aiLoader.style.display = 'block';
+    aiLoader.textContent = 'Analyzing image (Please wait up to 10s)...';
+    uploadBox.style.display = 'none'; // مخفی کردن کادر آپلود در حین پردازش
+
     const img = new Image();
     img.src = URL.createObjectURL(file);
+    
+    // تایم اوت برای جلوگیری از گیر کردن
+    const timeoutId = setTimeout(() => {
+        aiLoader.style.display = 'none';
+        uploadBox.style.display = 'block';
+        alert("Timeout: The AI took too long. Please check your internet and try a smaller image.");
+    }, 10000);
+
     img.onload = async () => {
-        await faceDetector.send({image: img});
+        try {
+            await faceDetector.send({image: img});
+            clearTimeout(timeoutId);
+        } catch (error) {
+            clearTimeout(timeoutId);
+            aiLoader.style.display = 'none';
+            uploadBox.style.display = 'block';
+            alert("Error processing image. Please try again.");
+        }
     };
+    
+    img.onerror = () => {
+        clearTimeout(timeoutId);
+        aiLoader.style.display = 'none';
+        uploadBox.style.display = 'block';
+        alert("Failed to load image. Please try another format (JPG/PNG).");
+    }
   }
 
   window.applyFaceToAvatar = function() {
@@ -396,9 +429,14 @@
     });
   }
 
+  // تابع Clear Face (حالا هر چیزی را ریست می‌کند)
   window.clearFace = function() {
     localStorage.removeItem('userFaceImage');
     document.getElementById('face-preview-container').style.display = 'none';
+    document.getElementById('face-upload-box').style.display = 'block';
+    document.getElementById('ai-loader').style.display = 'none';
+    document.getElementById('apply-face-btn').disabled = true;
+    
     if (facePlane && currentObject) {
       currentObject.remove(facePlane);
       facePlane = null;
