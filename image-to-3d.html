@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image to 3D Converter | MYCELOR Tools</title>
+<link rel="icon" type="image/png" href="icon-512.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #f7faf7; --card-bg: #ffffff; --text: #17251e; --muted: #64736a; --green: #286b4c; --green-light: #edf6ef; --border: #e2ebe4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; line-height: 1.8; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { width: min(1000px, 90%); margin: auto; padding: 40px 0; }
+  
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .back-btn { display: inline-flex; padding: 10px 15px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 7px; font-size: 14px; color: var(--muted); }
+  h1 { font-size: 32px; margin: 0; letter-spacing: -0.04em; }
+  
+  .tool-container { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 40px; }
+  
+  .canvas-container { background: #e0e5e2; border-radius: 15px; border: 2px solid var(--border); height: 450px; position: relative; overflow: hidden; }
+  
+  .controls-panel { background: var(--card-bg); padding: 30px; border-radius: 15px; border: 1px solid var(--border); }
+  
+  .upload-box {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.3s;
+    background: var(--bg);
+  }
+  .upload-box:hover { border-color: var(--green); background: var(--green-light); }
+  .upload-box input[type="file"] { display: none; }
+
+  .btn-action {
+    display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px;
+    background: var(--green); color: white; padding: 16px; border-radius: 8px; font-weight: 700; font-size: 16px; cursor: pointer; border: none; transition: 0.3s; margin-top: 20px;
+  }
+  .btn-action:hover { background: #1e5239; transform: translateY(-3px); }
+  .btn-action:disabled { background: #a0aab2; cursor: not-allowed; transform: none; }
+
+  @media(max-width: 800px) { .tool-container { grid-template-columns: 1fr; } .canvas-container { height: 350px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar">
+    <a href="tools.html" class="back-btn">&larr; Back to Tools</a>
+  </div>
+  
+  <h1>Image to 3D Converter</h1>
+  <p>Upload an image to place it on a 3D plane with depth. You can rotate it and download the GLB file.</p>
+
+  <div class="tool-container">
+    <div class="canvas-container" id="canvas-container"></div>
+    
+    <div class="controls-panel">
+      <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+        <input type="file" id="fileInput" accept="image/*" onchange="loadImage(event)">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" style="margin-bottom:10px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <h3>Click to Upload Image</h3>
+        <p style="font-size:12px; margin:0;">JPG, PNG or WEBP</p>
+      </div>
+
+      <button class="btn-action" id="download-btn" onclick="downloadModel()" disabled>
+        Download 3D Model (GLB)
+      </button>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+</script>
+
+<script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+
+  const container = document.getElementById('canvas-container');
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#e0e5e2');
+
+  const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+  camera.position.set(0, 0, 3);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  container.appendChild(renderer.domElement);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+  scene.add(ambientLight);
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+  dirLight.position.set(5, 10, 7);
+  scene.add(dirLight);
+
+  let mesh = null;
+
+  window.loadImage = function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const textureLoader = new THREE.TextureLoader();
+      textureLoader.load(e.target.result, function(texture) {
+        if (mesh) scene.remove(mesh);
+
+        // ساخت یک صفحه 3D و قرار دادن عکس روی آن
+        const geometry = new THREE.PlaneGeometry(2, 2);
+        const material = new THREE.MeshStandardMaterial({ map: texture, side: THREE.DoubleSide });
+        mesh = new THREE.Mesh(geometry, material);
+        
+        scene.add(mesh);
+        document.getElementById('download-btn').disabled = false;
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.downloadModel = function() {
+    if (!mesh) return;
+    const exporter = new GLTFExporter();
+    exporter.parse(mesh, function(gltf) {
+      const output = JSON.stringify(gltf, null, 2);
+      const blob = new Blob([output], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'my-image-3d.gltf';
+      link.click();
+    }, { binary: false });
+  };
+
+  function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = container.clientWidth / container.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+  });
+</script>
+</body>
+</html>
