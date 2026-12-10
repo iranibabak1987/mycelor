@@ -68,7 +68,7 @@
   <h1>3D Studio</h1>
   <p>Your complete workspace for 3D characters, AI faces, and animations.</p>
 
-  <!-- تب‌ها (مرتب شده از ساده به پیچیده) -->
+  <!-- تب‌ها -->
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('avatars', this)">1. 3D Characters</button>
     <button class="tab-btn" onclick="switchTab('face', this)">2. AI Face</button>
@@ -84,19 +84,26 @@
     
     <div class="controls-panel">
       
-      <!-- تب ۱: آواتارها -->
+      <!-- تب ۱: آواتارها (شامل استاتیک و ریگ) -->
       <div id="section-avatars" class="control-group active-section">
-        <div class="info-text">Step 1: Choose a base model. You can download this model as a static GLB file.</div>
+        <div class="info-text">Step 1: Choose a base model (Rigged or Static). You can download this model as a GLB file.</div>
         <label>Select a Character</label>
         <div class="model-options">
           <button class="model-btn active" onclick="loadModel('man-base-character-rigged.glb', this)">Man Base (Rigged)</button>
+          <button class="model-btn" onclick="loadModel('man-base-character.glb', this)">Man Base (Static)</button>
           <button class="model-btn" onclick="loadModel('man-in-t-shirt-rigged.glb', this)">Man T-Shirt (Rigged)</button>
+          <button class="model-btn" onclick="loadModel('man-in-t-shirt.glb', this)">Man T-Shirt (Static)</button>
           <button class="model-btn" onclick="loadModel('teen-character-rigged.glb', this)">Teen (Rigged)</button>
           <button class="model-btn" onclick="loadModel('hoodie-teen-rigged.glb', this)">Hoodie Teen (Rigged)</button>
+          <button class="model-btn" onclick="loadModel('hoodie-teen.glb', this)">Hoodie Teen (Static)</button>
           <button class="model-btn" onclick="loadModel('female-mechanic-rigged.glb', this)">Mechanic (Rigged)</button>
+          <button class="model-btn" onclick="loadModel('female-mechanic.glb', this)">Mechanic (Static)</button>
           <button class="model-btn" onclick="loadModel('jungle-explorer-rigged.glb', this)">Explorer (Rigged)</button>
+          <button class="model-btn" onclick="loadModel('jungle-explorer.glb', this)">Explorer (Static)</button>
           <button class="model-btn" onclick="loadModel('farmer-woman-rigged.glb', this)">Farmer (Rigged)</button>
+          <button class="model-btn" onclick="loadModel('farmer-woman.glb', this)">Farmer (Static)</button>
           <button class="model-btn" onclick="loadModel('alien-grey-rigged.glb', this)">Alien (Rigged)</button>
+          <button class="model-btn" onclick="loadModel('alien-grey.glb', this)">Alien (Static)</button>
         </div>
 
         <label style="margin-top:20px;">Change Character Color</label>
@@ -108,14 +115,24 @@
         <button class="btn-download" id="download-avatar-btn" onclick="downloadModel()">Download Static Model (GLB)</button>
       </div>
 
-      <!-- تب ۲: هوش مصنوعی و چهره -->
+      <!-- تب ۲: هوش مصنوعی و چهره (با قابلیت آپلود آواتار) -->
       <div id="section-face" class="control-group">
-        <div class="info-text">Step 2: Upload your photo. Our AI will detect your face and place it on the selected character.</div>
+        <div class="info-text">Step 2: Upload your photo for AI face detection. You can use the selected model or upload your own custom avatar.</div>
         <label>AI Face Detection & Avatar</label>
+        
+        <!-- آپلود آواتار سفارشی -->
+        <div class="upload-box" style="padding: 15px; margin-bottom: 15px;" onclick="document.getElementById('customAvatarInput').click()">
+          <input type="file" id="customAvatarInput" accept=".glb" onchange="loadCustomAvatar(event)">
+          <h4 style="margin: 0; font-size: 14px; color: var(--green);">Upload Custom Avatar (GLB)</h4>
+          <p style="font-size: 11px; margin: 5px 0 0 0;">Optional: If you have your own GLB model</p>
+        </div>
+
+        <!-- آپلود عکس چهره -->
         <div class="upload-box" onclick="document.getElementById('faceInput').click()">
           <input type="file" id="faceInput" accept="image/*" onchange="processFaceImage(event)">
-          <h3>Click to Upload Your Face</h3>
+          <h3>Click to Upload Your Face (Photo)</h3>
         </div>
+        
         <div class="ai-loader" id="ai-loader">AI is detecting your face...</div>
         <div id="face-preview-container" style="display:none; margin-bottom:20px; text-align:center;">
           <img id="face-preview-img" style="max-width:80px; border-radius:50%; border:3px solid var(--green);">
@@ -168,7 +185,6 @@
   </div>
 </div>
 
-<!-- اسکریپت‌های هوش مصنوعی MediaPipe -->
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/face_detection.js" crossorigin="anonymous"></script>
 
 <script type="importmap">
@@ -258,6 +274,7 @@
       if(currentObject) scene.remove(currentObject);
     } else if (tabName === 'face') {
       document.getElementById('section-face').classList.add('active-section');
+      // مدل فعلی را حفظ می‌کنیم
     } else if (tabName === 'fbx') {
       document.getElementById('section-fbx').classList.add('active-section');
       if(currentObject) scene.remove(currentObject);
@@ -291,6 +308,35 @@
       loaderDiv.textContent = 'Error loading model.';
       loaderDiv.style.color = 'red';
     });
+  }
+
+  // آپلود آواتار سفارشی در تب ۲
+  window.loadCustomAvatar = function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    loaderDiv.style.display = 'block';
+    loaderDiv.textContent = 'Loading Custom Avatar...';
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      modelLoader.parse(e.target.result, '', function(gltf) {
+        if (currentObject) scene.remove(currentObject);
+        facePlane = null;
+        currentObject = gltf.scene;
+        
+        const box = new THREE.Box3().setFromObject(currentObject);
+        currentObject.position.y = -box.min.y;
+        scene.add(currentObject);
+        
+        currentFileName = file.name;
+        loaderDiv.style.display = 'none';
+      }, function(error) {
+        alert('Error loading custom avatar.');
+        loaderDiv.style.display = 'none';
+      });
+    };
+    reader.readAsArrayBuffer(file);
   }
 
   window.changeModelColor = function(color) {
