@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Avatar Studio | MYCELOR Tools</title>
+<meta name="description" content="Explore and download free 3D character models. Preview them in real-time and download the GLB files directly.">
+<link rel="icon" type="image/png" href="icon-512.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { 
+    --bg: #f7faf7; 
+    --card-bg: #ffffff; 
+    --text: #17251e; 
+    --muted: #64736a;
+    --green: #286b4c; 
+    --green-light: #edf6ef;
+    --border: #e2ebe4; 
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; line-height: 1.8; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { width: min(1000px, 90%); margin: auto; padding: 40px 0; }
+  
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .back-btn { display: inline-flex; padding: 10px 15px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 7px; font-size: 14px; transition: 0.3s; color: var(--muted); }
+  .back-btn:hover { background: var(--green-light); color: var(--green); border-color: var(--green); }
+  h1 { font-size: 32px; margin: 0; color: var(--text); letter-spacing: -0.04em; }
+  p { color: var(--muted); }
+
+  .tool-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-top: 40px;
+  }
+
+  .canvas-container {
+    background: #e0e5e2;
+    border-radius: 15px;
+    border: 2px solid var(--border);
+    height: 500px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+  }
+
+  .loader {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--green);
+    font-weight: bold;
+    font-size: 14px;
+    z-index: 10;
+  }
+
+  .controls-panel {
+    background: var(--card-bg);
+    padding: 30px;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+  }
+
+  .control-group { margin-bottom: 25px; }
+  .control-group label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--text); }
+  
+  .model-options { display: flex; flex-direction: column; gap: 10px; }
+  .model-btn { 
+    background: var(--bg); 
+    border: 2px solid var(--border); 
+    padding: 12px 15px; 
+    border-radius: 8px; 
+    cursor: pointer; 
+    font-weight: 600; 
+    transition: 0.2s;
+    text-align: left;
+  }
+  .model-btn:hover { border-color: var(--green); }
+  .model-btn.active { border-color: var(--green); background: var(--green-light); color: var(--green); }
+
+  .btn-download {
+    display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px;
+    background: var(--green); color: white; padding: 16px; border-radius: 8px; font-weight: 700; font-size: 16px; cursor: pointer; border: none; transition: 0.3s;
+  }
+  .btn-download:hover { background: #1e5239; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(40,107,76,0.3); }
+
+  @media(max-width: 800px) {
+    .tool-container { grid-template-columns: 1fr; }
+    .canvas-container { height: 350px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar">
+    <a href="tools.html" class="back-btn">&larr; Back to Tools</a>
+  </div>
+  
+  <h1>3D Avatar Studio</h1>
+  <p>Preview and download free 3D character models. Perfect for your games and projects.</p>
+
+  <div class="tool-container">
+    <div class="canvas-container" id="canvas-container">
+      <div class="loader" id="loader">Loading Model...</div>
+    </div>
+
+    <div class="controls-panel">
+      <div class="control-group">
+        <label>Select a Character</label>
+        <div class="model-options">
+          <button class="model-btn active" onclick="loadModel('teen-character-rigged.glb', this)">Teen Character (Rigged)</button>
+          <button class="model-btn" onclick="loadModel('farmer-woman-rigged.glb', this)">Farmer Woman (Rigged)</button>
+          <button class="model-btn" onclick="loadModel('farmer-woman.glb', this)">Farmer Woman (Static)</button>
+        </div>
+      </div>
+
+      <button class="btn-download" id="download-btn" onclick="downloadCurrentModel()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download Selected Model (GLB)
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- اسکریپت‌های Three.js -->
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+</script>
+
+<script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+  const container = document.getElementById('canvas-container');
+  const loaderDiv = document.getElementById('loader');
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#e0e5e2');
+
+  const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+  camera.position.set(0, 1.5, 3.5);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.shadowMap.enabled = true;
+  container.appendChild(renderer.domElement);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, 1, 0);
+  controls.update();
+  controls.enableDamping = true;
+
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+  scene.add(ambientLight);
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+  dirLight.position.set(5, 10, 7);
+  dirLight.castShadow = true;
+  scene.add(dirLight);
+
+  const gridHelper = new THREE.GridHelper(10, 10, 0x286b4c, 0x8bbd91);
+  scene.add(gridHelper);
+
+  let currentModel = null;
+  let currentModelFile = 'teen-character-rigged.glb';
+  const modelLoader = new GLTFLoader();
+
+  window.loadModel = function(fileName, btn) {
+    if (btn) {
+      document.querySelectorAll('.model-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    currentModelFile = fileName;
+    loaderDiv.style.display = 'block';
+    loaderDiv.style.color = 'var(--green)';
+    loaderDiv.textContent = 'Loading Model...';
+
+    if (currentModel) {
+      scene.remove(currentModel);
+      currentModel = null;
+    }
+
+    modelLoader.load(
+      fileName,
+      function (gltf) {
+        currentModel = gltf.scene;
+        
+        const box = new THREE.Box3().setFromObject(currentModel);
+        const center = box.getCenter(new THREE.Vector3());
+        currentModel.position.sub(center);
+        currentModel.position.y = 0;
+
+        scene.add(currentModel);
+        loaderDiv.style.display = 'none';
+      },
+      function (xhr) {
+        const percent = Math.round((xhr.loaded / xhr.total) * 100);
+        if(xhr.total) {
+           loaderDiv.textContent = `Loading Model... ${percent}%`;
+        }
+      },
+      function (error) {
+        console.error('Error loading model:', error);
+        loaderDiv.textContent = 'Error loading model!';
+        loaderDiv.style.color = 'red';
+      }
+    );
+  };
+
+  loadModel('teen-character-rigged.glb', document.querySelector('.model-btn'));
+
+  window.downloadCurrentModel = function() {
+    const link = document.createElement('a');
+    link.href = currentModelFile;
+    link.download = currentModelFile;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = container.clientWidth / container.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+  });
+</script>
+</body>
+</html>
