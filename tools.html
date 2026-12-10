@@ -28,14 +28,12 @@
   h1 { font-size: 36px; margin: 0 0 10px 0; letter-spacing: -0.04em; }
   p { color: var(--muted); font-size: 16px; margin-bottom: 40px; }
 
-  /* شبکه ابزارها */
   .tools-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 20px;
   }
 
-  /* کارت ابزار */
   .tool-card {
     background: var(--card-bg);
     border: 1px solid var(--border);
@@ -90,23 +88,13 @@
 
   <div class="tools-grid">
     
-    <!-- ابزار ۱: استودیو 3D (آواتارها + تبدیل عکس) -->
+    <!-- فقط کارت 3D Studio -->
     <a href="avatar-studio.html" class="tool-card">
       <div class="tool-icon">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
       </div>
       <h3>3D Studio</h3>
-      <p>Preview 3D character models (GLB), change their colors, and convert your 2D photos into 3D planes. All in your browser.</p>
-      <div class="status">Available Now &rarr;</div>
-    </a>
-
-    <!-- ابزار ۲: تشخیص چهره هوش مصنوعی -->
-    <a href="face-analyzer.html" class="tool-card">
-      <div class="tool-icon">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      </div>
-      <h3>AI Face Analyzer</h3>
-      <p>Detect faces in your images using AI. Check if a photo is ready to be mapped onto a 3D avatar.</p>
+      <p>Preview 3D characters, apply AI face detection, change colors, and convert images to 3D. All in your browser.</p>
       <div class="status">Available Now &rarr;</div>
     </a>
 
