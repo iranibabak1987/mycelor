@@ -53,6 +53,7 @@
     font-weight: bold;
     font-size: 14px;
     z-index: 10;
+    text-align: center;
   }
 
   .controls-panel {
@@ -61,21 +62,24 @@
     border-radius: 15px;
     border: 1px solid var(--border);
     box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    max-height: 500px;
+    overflow-y: auto;
   }
 
   .control-group { margin-bottom: 25px; }
-  .control-group label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--text); }
+  .control-group label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--text); border-bottom: 1px solid var(--border); padding-bottom: 5px; }
   
-  .model-options { display: flex; flex-direction: column; gap: 10px; }
+  .model-options { display: flex; flex-direction: column; gap: 8px; }
   .model-btn { 
     background: var(--bg); 
     border: 2px solid var(--border); 
-    padding: 12px 15px; 
+    padding: 10px 15px; 
     border-radius: 8px; 
     cursor: pointer; 
     font-weight: 600; 
     transition: 0.2s;
     text-align: left;
+    font-size: 13px;
   }
   .model-btn:hover { border-color: var(--green); }
   .model-btn.active { border-color: var(--green); background: var(--green-light); color: var(--green); }
@@ -83,12 +87,14 @@
   .btn-download {
     display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px;
     background: var(--green); color: white; padding: 16px; border-radius: 8px; font-weight: 700; font-size: 16px; cursor: pointer; border: none; transition: 0.3s;
+    margin-top: 20px;
   }
   .btn-download:hover { background: #1e5239; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(40,107,76,0.3); }
 
   @media(max-width: 800px) {
     .tool-container { grid-template-columns: 1fr; }
     .canvas-container { height: 350px; }
+    .controls-panel { max-height: none; }
   }
 </style>
 </head>
@@ -107,12 +113,37 @@
     </div>
 
     <div class="controls-panel">
+      
       <div class="control-group">
-        <label>Select a Character</label>
+        <label>Basic Characters (Base)</label>
         <div class="model-options">
-          <button class="model-btn active" onclick="loadModel('teen-character-rigged.glb', this)">Teen Character (Rigged)</button>
+          <button class="model-btn active" onclick="loadModel('man-base-character-rigged.glb', this)">Man Base (Rigged)</button>
+          <button class="model-btn" onclick="loadModel('man-base-character.glb', this)">Man Base (Static)</button>
+          <button class="model-btn" onclick="loadModel('man-in-t-shirt-rigged.glb', this)">Man in T-Shirt (Rigged)</button>
+          <button class="model-btn" onclick="loadModel('man-in-t-shirt.glb', this)">Man in T-Shirt (Static)</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Teens & Jobs</label>
+        <div class="model-options">
+          <button class="model-btn" onclick="loadModel('teen-character-rigged.glb', this)">Teen Character (Rigged)</button>
+          <button class="model-btn" onclick="loadModel('hoodie-teen-rigged.glb', this)">Hoodie Teen (Rigged)</button>
+          <button class="model-btn" onclick="loadModel('hoodie-teen.glb', this)">Hoodie Teen (Static)</button>
+          <button class="model-btn" onclick="loadModel('female-mechanic-rigged.glb', this)">Female Mechanic (Rigged)</button>
+          <button class="model-btn" onclick="loadModel('female-mechanic.glb', this)">Female Mechanic (Static)</button>
+          <button class="model-btn" onclick="loadModel('jungle-explorer-rigged.glb', this)">Jungle Explorer (Rigged)</button>
+          <button class="model-btn" onclick="loadModel('jungle-explorer.glb', this)">Jungle Explorer (Static)</button>
           <button class="model-btn" onclick="loadModel('farmer-woman-rigged.glb', this)">Farmer Woman (Rigged)</button>
           <button class="model-btn" onclick="loadModel('farmer-woman.glb', this)">Farmer Woman (Static)</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Sci-Fi</label>
+        <div class="model-options">
+          <button class="model-btn" onclick="loadModel('alien-grey-rigged.glb', this)">Alien Grey (Rigged)</button>
+          <button class="model-btn" onclick="loadModel('alien-grey.glb', this)">Alien Grey (Static)</button>
         </div>
       </div>
 
@@ -124,7 +155,6 @@
   </div>
 </div>
 
-<!-- اسکریپت‌های Three.js -->
 <script type="importmap">
   {
     "imports": {
@@ -169,7 +199,7 @@
   scene.add(gridHelper);
 
   let currentModel = null;
-  let currentModelFile = 'teen-character-rigged.glb';
+  let currentModelFile = 'man-base-character-rigged.glb';
   const modelLoader = new GLTFLoader();
 
   window.loadModel = function(fileName, btn) {
@@ -209,13 +239,14 @@
       },
       function (error) {
         console.error('Error loading model:', error);
-        loaderDiv.textContent = 'Error loading model!';
+        loaderDiv.textContent = 'Error loading model! (Check file name)';
         loaderDiv.style.color = 'red';
       }
     );
   };
 
-  loadModel('teen-character-rigged.glb', document.querySelector('.model-btn'));
+  // لود مدل اولیه
+  loadModel('man-base-character-rigged.glb', document.querySelector('.model-btn'));
 
   window.downloadCurrentModel = function() {
     const link = document.createElement('a');
