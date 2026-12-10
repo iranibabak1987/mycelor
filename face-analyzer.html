@@ -71,7 +71,6 @@
   .btn-next:hover { background: #1e5239; transform: translateY(-3px); }
   .btn-next:disabled { background: #a0aab2; cursor: not-allowed; transform: none; }
 
-  @media(max-width: 800px) { }
 </style>
 </head>
 <body>
@@ -142,7 +141,6 @@
     const file = event.target.files[0];
     if (!file) return;
 
-    // مخفی کردن کادر آپلود و نمایش لودینگ
     uploadBox.style.display = 'none';
     loader.style.display = 'block';
     resultContainer.style.display = 'none';
@@ -151,14 +149,9 @@
     img.src = URL.createObjectURL(file);
     
     img.onload = async () => {
-      // تنظیم سایز کانواس
       canvas.width = img.width;
       canvas.height = img.height;
-      
-      // کشیدن عکس روی کانواس
       ctx.drawImage(img, 0, 0);
-
-      // ارسال عکس به هوش مصنوعی
       await faceDetector.send({image: img});
     };
   }
@@ -168,9 +161,8 @@
     loader.style.display = 'none';
     resultContainer.style.display = 'block';
 
-    // کشیدن دوباره عکس اصلی
     const img = new Image();
-    img.src = results.image.src; // عکس اصلی
+    img.src = results.image.src;
     img.onload = () => {
       ctx.drawImage(img, 0, 0);
 
@@ -179,7 +171,6 @@
         statusText.style.color = 'var(--green)';
         nextBtn.disabled = false;
 
-        // کشیدن کادر دور چهره‌ها
         results.detections.forEach(detection => {
           const boundingBox = detection.boundingBox;
           ctx.strokeStyle = '#286b4c';
@@ -199,13 +190,13 @@
     };
   }
 
-  // هدایت به آواتار (با ارسال مختصات چهره)
+  // هدایت به آواتار و ذخیره عکس
   function goToAvatar() {
-    // در مرحله بعدی، اینجا کد انتقال به آواتار استودیو را می‌نویسیم
-    alert("Step 2: In the next update, this will send the face to the 3D Avatar Studio!");
+    const imageData = canvas.toDataURL('image/jpeg', 0.8);
+    localStorage.setItem('userFaceImage', imageData);
+    window.location.href = 'avatar-studio.html';
   }
 
-  // شروع
   initDetector();
 </script>
 </body>
