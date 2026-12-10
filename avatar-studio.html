@@ -64,7 +64,6 @@
   <h1>3D Studio</h1>
   <p>Your complete workspace for 3D characters, AI faces, and animations.</p>
 
-  <!-- تب‌ها (حالا ۴ تب داریم) -->
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('avatars', this)">1. 3D Characters</button>
     <button class="tab-btn" onclick="switchTab('face3d', this)">2. 2D to 3D (AI)</button>
@@ -109,7 +108,6 @@
         <button class="btn-download" id="download-avatar-btn" onclick="downloadModel()">Download Static Model (GLB)</button>
       </div>
 
-      <!-- ادغام AI Face و Image to 3D -->
       <div id="section-face3d" class="control-group">
         <div class="info-text">Step 2: Upload a photo. Our AI will detect faces, crop them, and add 3D depth. You can apply it to the avatar or download it as a 3D image.</div>
         <label>2D to 3D (AI Face & Image)</label>
@@ -211,7 +209,7 @@
   let currentObject = null;
   let currentFileName = 'man-base-character-rigged.glb';
   let facePlane = null;
-  let imageMesh = null; // برای ذخیره عکس 3D مستقل
+  let imageMesh = null;
   let convertedBlobURL = null;
   let mixer = null; 
   const modelLoader = new GLTFLoader();
@@ -300,7 +298,6 @@
     });
   }
 
-  // پردازش عکس (تشخیص، برش، عمق)
   window.processFaceImage = function(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -336,10 +333,8 @@
                 canvas.height = size;
                 const ctx = canvas.getContext('2d');
                 
-                // برش و کشیدن صورت
                 ctx.drawImage(img, box.x - padding, box.y - padding, size, size, 0, 0, size, size);
                 
-                // افکت محو کردن لبه‌ها
                 ctx.globalCompositeOperation = 'destination-in';
                 const gradient = ctx.createRadialGradient(size/2, size/2, size/4, size/2, size/2, size/2);
                 gradient.addColorStop(0, 'rgba(0,0,0,1)');
@@ -356,7 +351,6 @@
                 document.getElementById('download-standalone-btn').disabled = false;
 
             } else {
-                // اگر چهره پیدا نشد، کل عکس را برای تبدیل به 3D آماده می‌کنیم
                 const imageData = img.src; 
                 localStorage.setItem('userFaceImage', imageData);
                 document.getElementById('face-preview-container').style.display = 'block';
@@ -373,7 +367,7 @@
     };
   }
 
-  // گذاشتن چهره روی آواتار
+  // اعمال چهره روی آواتار (اصلاح موقعیت مکانی)
   window.applyFaceToAvatar = function() {
     if (!currentObject) {
       alert('Please load a 3D Character first.');
@@ -385,18 +379,25 @@
     if (facePlane) currentObject.remove(facePlane);
     
     new THREE.TextureLoader().load(savedFace, function(texture) {
+      // استفاده از هندسه کره‌ای با اندازه مناسب سر
       const geometry = new THREE.SphereGeometry(0.18, 32, 32, 0, Math.PI * 2, 0, Math.PI / 2);
-      const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, side: THREE.DoubleSide, depthWrite: false });
+      const material = new THREE.MeshBasicMaterial({ 
+          map: texture, 
+          transparent: true, 
+          side: THREE.DoubleSide,
+          depthWrite: false 
+      });
       
       facePlane = new THREE.Mesh(geometry, material);
       facePlane.rotation.x = Math.PI / 2; 
-      facePlane.position.set(0, 1.72, 0.2); 
+      
+      // تنظیم دقیق مختصات: جلوتر و کمی بالاتر برای هماهنگی با سر
+      facePlane.position.set(0, 1.68, 0.2); 
       
       currentObject.add(facePlane);
     });
   }
 
-  // دانلود عکس به عنوان یک شیء 3D مستقل (اگر چهره نداشت یا کاربر خواست)
   window.downloadStandalone3DImage = function() {
     const savedFace = localStorage.getItem('userFaceImage');
     if (!savedFace) {
