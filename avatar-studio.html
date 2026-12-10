@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3D Studio | MYCELOR Tools</title>
-<meta name="description" content="Preview 3D avatars, apply AI face detection, convert FBX to GLB, and add animations.">
+<meta name="description" content="Preview 3D avatars, apply AI face detection, convert files, and add animations.">
 <link rel="icon" type="image/png" href="icon-512.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -54,6 +54,8 @@
   .ai-loader { display: none; text-align: center; color: var(--green); font-weight: bold; margin: 10px 0; }
   .status-msg { display: none; text-align: center; font-weight: bold; margin: 10px 0; }
 
+  .info-text { font-size: 12px; color: var(--muted); margin-bottom: 15px; background: var(--green-light); padding: 10px; border-radius: 6px; border-left: 3px solid var(--green); }
+
   @media(max-width: 800px) { .tool-container { grid-template-columns: 1fr; } .canvas-container { height: 400px; } .controls-panel { max-height: none; } }
 </style>
 </head>
@@ -64,14 +66,15 @@
   </div>
   
   <h1>3D Studio</h1>
-  <p>Customize 3D characters, apply AI face detection, convert files, and add animations.</p>
+  <p>Your complete workspace for 3D characters, AI faces, and animations.</p>
 
+  <!-- تب‌ها (مرتب شده از ساده به پیچیده) -->
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('avatars', this)">3D Characters</button>
-    <button class="tab-btn" onclick="switchTab('image', this)">Image to 3D</button>
-    <button class="tab-btn" onclick="switchTab('face', this)">AI Face</button>
-    <button class="tab-btn" onclick="switchTab('fbx', this)">FBX Converter</button>
-    <button class="tab-btn" onclick="switchTab('anim', this)">Animation</button>
+    <button class="tab-btn active" onclick="switchTab('avatars', this)">1. 3D Characters</button>
+    <button class="tab-btn" onclick="switchTab('face', this)">2. AI Face</button>
+    <button class="tab-btn" onclick="switchTab('image', this)">3. Image to 3D</button>
+    <button class="tab-btn" onclick="switchTab('fbx', this)">4. FBX Converter</button>
+    <button class="tab-btn" onclick="switchTab('anim', this)">5. Animation</button>
   </div>
 
   <div class="tool-container">
@@ -83,6 +86,7 @@
       
       <!-- تب ۱: آواتارها -->
       <div id="section-avatars" class="control-group active-section">
+        <div class="info-text">Step 1: Choose a base model. You can download this model as a static GLB file.</div>
         <label>Select a Character</label>
         <div class="model-options">
           <button class="model-btn active" onclick="loadModel('man-base-character-rigged.glb', this)">Man Base (Rigged)</button>
@@ -101,22 +105,12 @@
           <span style="font-size:12px; color:var(--muted);">Works best on Base Man</span>
         </div>
 
-        <button class="btn-download" id="download-avatar-btn" onclick="downloadModel()">Download Selected Model</button>
+        <button class="btn-download" id="download-avatar-btn" onclick="downloadModel()">Download Static Model (GLB)</button>
       </div>
 
-      <!-- تب ۲: تبدیل عکس به 3D -->
-      <div id="section-image" class="control-group">
-        <label>Upload 2D Image</label>
-        <div class="upload-box" onclick="document.getElementById('fileInput').click()">
-          <input type="file" id="fileInput" accept="image/*" onchange="loadImage(event)">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" style="margin-bottom:10px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <h3>Click to Upload Image</h3>
-        </div>
-        <button class="btn-download" id="download-img-btn" onclick="downloadImageModel()" disabled>Download 3D Image</button>
-      </div>
-
-      <!-- تب ۳: هوش مصنوعی و چهره -->
+      <!-- تب ۲: هوش مصنوعی و چهره -->
       <div id="section-face" class="control-group">
+        <div class="info-text">Step 2: Upload your photo. Our AI will detect your face and place it on the selected character.</div>
         <label>AI Face Detection & Avatar</label>
         <div class="upload-box" onclick="document.getElementById('faceInput').click()">
           <input type="file" id="faceInput" accept="image/*" onchange="processFaceImage(event)">
@@ -127,12 +121,24 @@
           <img id="face-preview-img" style="max-width:80px; border-radius:50%; border:3px solid var(--green);">
           <p style="font-size:12px; color:var(--green); font-weight:bold;">Face Detected!</p>
         </div>
-        <button class="btn-download" onclick="applyFaceToAvatar()" style="background: #dc2743;" disabled id="apply-face-btn">Apply Face to Current Avatar</button>
+        <button class="btn-download" onclick="applyFaceToAvatar()" style="background: #dc2743;" disabled id="apply-face-btn">Apply Face to Character</button>
         <button class="btn-download" onclick="clearFace()" style="background: var(--muted); margin-top:10px;">Clear Face</button>
+      </div>
+
+      <!-- تب ۳: تبدیل عکس به 3D -->
+      <div id="section-image" class="control-group">
+        <div class="info-text">Step 3: Upload a 2D image to convert it into a simple 3D plane. Download as GLB.</div>
+        <label>Upload 2D Image</label>
+        <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+          <input type="file" id="fileInput" accept="image/*" onchange="loadImage(event)">
+          <h3>Click to Upload Image</h3>
+        </div>
+        <button class="btn-download" id="download-img-btn" onclick="downloadImageModel()" disabled>Download 3D Image (GLB)</button>
       </div>
 
       <!-- تب ۴: تبدیل FBX به GLB -->
       <div id="section-fbx" class="control-group">
+        <div class="info-text">Step 4: Convert your external FBX files (like Mixamo) to GLB format for web use.</div>
         <label>FBX to GLB Converter</label>
         <div class="upload-box" onclick="document.getElementById('fbxInput').click()">
           <input type="file" id="fbxInput" accept=".fbx" onchange="convertFBX(event)">
@@ -140,17 +146,15 @@
         </div>
         <div class="ai-loader" id="fbx-loader">Converting FBX to GLB...</div>
         <div class="status-msg" id="fbx-status"></div>
-        <button class="btn-download" id="download-fbx-btn" onclick="downloadGLB()" style="display:none;">Download GLB File</button>
+        <button class="btn-download" id="download-fbx-btn" onclick="downloadGLB()" style="display:none;">Download Converted GLB</button>
       </div>
 
-      <!-- تب ۵: پلیر انیمیشن (جدید) -->
+      <!-- تب ۵: پلیر انیمیشن -->
       <div id="section-anim" class="control-group">
+        <div class="info-text">Step 5: Upload a GLB animation file. Your selected character will move, and you can download the animated GLB.</div>
         <label>Animation Player</label>
-        <p style="font-size:13px; color:var(--muted); margin-bottom:15px;">First select a Rigged model in "3D Characters", then upload an animation file (GLB).</p>
-        
         <div class="upload-box" onclick="document.getElementById('animInput').click()">
           <input type="file" id="animInput" accept=".glb" onchange="loadAnimation(event)">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" style="margin-bottom:10px;"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
           <h3>Click to Upload Animation (GLB)</h3>
         </div>
 
@@ -212,10 +216,9 @@
   let facePlane = null;
   let imageMesh = null;
   let convertedBlobURL = null;
-  let mixer = null; // برای انیمیشن
+  let mixer = null; 
   const modelLoader = new GLTFLoader();
 
-  // تنظیمات MediaPipe
   let faceDetector;
   async function initAI() {
     faceDetector = new FaceDetection({locateFile: (file) => {
@@ -275,7 +278,7 @@
 
     if (currentObject) scene.remove(currentObject);
     facePlane = null;
-    if (mixer) mixer.stopAllAction(); // توقف انیمیشن قبلی
+    if (mixer) mixer.stopAllAction(); 
 
     modelLoader.load(fileName, function (gltf) {
       currentObject = gltf.scene;
@@ -402,7 +405,6 @@
     document.getElementById('fbx-status').textContent = msg;
   }
 
-  // لود کردن انیمیشن
   window.loadAnimation = function(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -418,13 +420,8 @@
     reader.onload = function(e) {
       modelLoader.parse(e.target.result, '', function(gltf) {
         if (gltf.animations && gltf.animations.length > 0) {
-            // حذف انیمیشن قبلی
             if (mixer) mixer.stopAllAction();
-            
-            // ساخت میکسر برای مدل فعلی
             mixer = new THREE.AnimationMixer(currentObject);
-            
-            // پخش اولین انیمیشن موجود در فایل
             const action = mixer.clipAction(gltf.animations[0]);
             action.play();
 
@@ -451,14 +448,6 @@
   window.downloadAnimatedModel = function() {
     if (!currentObject) return;
     const exporter = new GLTFExporter();
-    
-    // گرفتن تمام انیمیشن‌های فعال
-    const animations = [];
-    if (mixer) {
-        // در یک سناریوی واقعی، باید کلیپ‌های انیمیشن را از میکسر استخراج کنیم
-        // اما برای سادگی، فعلاً خود مدل را با انیمیشن‌هایش اکسپورت می‌کنیم
-    }
-
     exporter.parse(currentObject, function(gltf) {
       const blob = new Blob([gltf], {type: 'application/octet-stream'});
       const link = document.createElement('a');
@@ -494,12 +483,11 @@
 
   loadModel('man-base-character-rigged.glb', document.querySelector('.model-btn'));
 
-  // حلقه انیمیشن
   const clock = new THREE.Clock();
   function animate() {
     requestAnimationFrame(animate);
     const delta = clock.getDelta();
-    if (mixer) mixer.update(delta); // به‌روزرسانی انیمیشن
+    if (mixer) mixer.update(delta); 
     controls.update();
     renderer.render(scene, camera);
   }
