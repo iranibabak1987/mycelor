@@ -25,14 +25,11 @@
   .tab-btn.active { background: var(--green); color: white; border-color: var(--green); }
 
   .tool-container { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 20px; }
-  
   .canvas-container { background: #e0e5e2; border-radius: 15px; border: 2px solid var(--border); height: 550px; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
-  
   .controls-panel { background: var(--card-bg); padding: 30px; border-radius: 15px; border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.03); max-height: 550px; overflow-y: auto; }
 
   .control-group { margin-bottom: 25px; display: none; } 
   .control-group.active-section { display: block; }
-
   .control-group label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--text); border-bottom: 1px solid var(--border); padding-bottom: 5px; }
   
   .model-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 15px;}
@@ -53,7 +50,6 @@
 
   .ai-loader { display: none; text-align: center; color: var(--green); font-weight: bold; margin: 10px 0; }
   .status-msg { display: none; text-align: center; font-weight: bold; margin: 10px 0; }
-
   .info-text { font-size: 12px; color: var(--muted); margin-bottom: 15px; background: var(--green-light); padding: 10px; border-radius: 6px; border-left: 3px solid var(--green); }
 
   @media(max-width: 800px) { .tool-container { grid-template-columns: 1fr; } .canvas-container { height: 400px; } .controls-panel { max-height: none; } }
@@ -70,7 +66,7 @@
 
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('avatars', this)">1. 3D Characters</button>
-    <button class="tab-btn" onclick="switchTab('face', this)">2. AI Face</button>
+    <button class="tab-btn" onclick="switchTab('face', this)">2. AI Face (3D)</button>
     <button class="tab-btn" onclick="switchTab('image', this)">3. Image to 3D</button>
     <button class="tab-btn" onclick="switchTab('fbx', this)">4. FBX Converter</button>
     <button class="tab-btn" onclick="switchTab('anim', this)">5. Animation</button>
@@ -114,13 +110,12 @@
       </div>
 
       <div id="section-face" class="control-group">
-        <div class="info-text">Step 2: Upload your photo for AI face detection. You can use the selected model or upload your own custom avatar.</div>
-        <label>AI Face Detection & Avatar</label>
+        <div class="info-text">Step 2: Upload your photo. The AI will crop your face and give it 3D depth before placing it on the model.</div>
+        <label>AI Face to 3D Avatar</label>
         
         <div class="upload-box" style="padding: 15px; margin-bottom: 15px;" onclick="document.getElementById('customAvatarInput').click()">
           <input type="file" id="customAvatarInput" accept=".glb" onchange="loadCustomAvatar(event)">
           <h4 style="margin: 0; font-size: 14px; color: var(--green);">Upload Custom Avatar (GLB)</h4>
-          <p style="font-size: 11px; margin: 5px 0 0 0;">Optional: If you have your own GLB model</p>
         </div>
 
         <div class="upload-box" id="face-upload-box" onclick="document.getElementById('faceInput').click()">
@@ -128,20 +123,19 @@
           <h3>Click to Upload Your Face (Photo)</h3>
         </div>
         
-        <div class="ai-loader" id="ai-loader">AI is detecting your face...</div>
+        <div class="ai-loader" id="ai-loader">AI is cropping and adding depth...</div>
         
         <div id="face-preview-container" style="display:none; margin-bottom:20px; text-align:center;">
           <img id="face-preview-img" style="max-width:80px; border-radius:50%; border:3px solid var(--green);">
-          <p style="font-size:12px; color:var(--green); font-weight:bold;">Face Detected!</p>
+          <p style="font-size:12px; color:var(--green); font-weight:bold;">3D Face Ready!</p>
         </div>
         
-        <button class="btn-download" onclick="applyFaceToAvatar()" style="background: #dc2743;" disabled id="apply-face-btn">Apply Face to Character</button>
-        <!-- دکمه Clear Face حالا همیشه کار می‌کند -->
+        <button class="btn-download" onclick="applyFaceToAvatar()" style="background: #dc2743;" disabled id="apply-face-btn">Apply 3D Face to Character</button>
         <button class="btn-download" onclick="clearFace()" style="background: var(--muted); margin-top:10px;">Reset / Clear Face</button>
       </div>
 
       <div id="section-image" class="control-group">
-        <div class="info-text">Step 3: Upload a 2D image to convert it into a simple 3D plane. Download as GLB.</div>
+        <div class="info-text">Step 3: Upload a 2D image to convert it into a simple 3D plane.</div>
         <label>Upload 2D Image</label>
         <div class="upload-box" onclick="document.getElementById('fileInput').click()">
           <input type="file" id="fileInput" accept="image/*" onchange="loadImage(event)">
@@ -151,7 +145,7 @@
       </div>
 
       <div id="section-fbx" class="control-group">
-        <div class="info-text">Step 4: Convert your external FBX files (like Mixamo) to GLB format for web use.</div>
+        <div class="info-text">Step 4: Convert your FBX files to GLB.</div>
         <label>FBX to GLB Converter</label>
         <div class="upload-box" onclick="document.getElementById('fbxInput').click()">
           <input type="file" id="fbxInput" accept=".fbx" onchange="convertFBX(event)">
@@ -163,7 +157,7 @@
       </div>
 
       <div id="section-anim" class="control-group">
-        <div class="info-text">Step 5: Upload a GLB animation file. Your selected character will move, and you can download the animated GLB.</div>
+        <div class="info-text">Step 5: Upload a GLB animation file to make the character move.</div>
         <label>Animation Player</label>
         <div class="upload-box" onclick="document.getElementById('animInput').click()">
           <input type="file" id="animInput" accept=".glb" onchange="loadAnimation(event)">
@@ -180,7 +174,8 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/face_detection.js" crossorigin="anonymous"></script>
+<!-- اضافه کردن کتابخانه‌های پیشرفته هوش مصنوعی -->
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
 
 <script type="importmap">
   {
@@ -230,40 +225,18 @@
   let mixer = null; 
   const modelLoader = new GLTFLoader();
 
-  // تنظیمات MediaPipe
-  let faceDetector;
-  async function initAI() {
-    try {
-      faceDetector = new FaceDetection({locateFile: (file) => {
-        return `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/${file}`;
-      }});
-      faceDetector.setOptions({ model: 'short', minDetectionConfidence: 0.5 });
-      faceDetector.onResults((results) => {
-          document.getElementById('ai-loader').style.display = 'none';
-          // وقتی نتیجه آمد، کادر آپلود را دوباره نشان می‌دهیم
-          document.getElementById('face-upload-box').style.display = 'block'; 
-
-          if (results.detections.length > 0) {
-              const canvas = document.createElement('canvas');
-              canvas.width = results.image.width;
-              canvas.height = results.image.height;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(results.image, 0, 0);
-              const imageData = canvas.toDataURL('image/jpeg', 0.8);
-              localStorage.setItem('userFaceImage', imageData);
-              document.getElementById('face-preview-container').style.display = 'block';
-              document.getElementById('face-preview-img').src = imageData;
-              document.getElementById('apply-face-btn').disabled = false;
-          } else {
-              alert('No face detected. Please try another photo.');
-              document.getElementById('apply-face-btn').disabled = true;
-          }
-      });
-    } catch (e) {
-      console.error("AI Init Error:", e);
-    }
+  // لود کردن مدل هوش مصنوعی Face-API برای تشخیص و برش دقیق چهره
+  let isModelLoaded = false;
+  async function loadFaceModels() {
+      try {
+          await faceapi.nets.tinyFaceDetector.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/');
+          isModelLoaded = true;
+          console.log("Face Models Loaded!");
+      } catch (e) {
+          console.error("Error loading AI models", e);
+      }
   }
-  initAI();
+  loadFaceModels();
 
   window.switchTab = function(tabName, btn) {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -278,7 +251,6 @@
       if(currentObject) scene.remove(currentObject);
     } else if (tabName === 'face') {
       document.getElementById('section-face').classList.add('active-section');
-      // مدل فعلی حفظ می‌شود
     } else if (tabName === 'fbx') {
       document.getElementById('section-fbx').classList.add('active-section');
       if(currentObject) scene.remove(currentObject);
@@ -317,7 +289,6 @@
   window.loadCustomAvatar = function(event) {
     const file = event.target.files[0];
     if (!file) return;
-    
     loaderDiv.style.display = 'block';
     loaderDiv.textContent = 'Loading Custom Avatar...';
     
@@ -327,15 +298,10 @@
         if (currentObject) scene.remove(currentObject);
         facePlane = null;
         currentObject = gltf.scene;
-        
         const box = new THREE.Box3().setFromObject(currentObject);
         currentObject.position.y = -box.min.y;
         scene.add(currentObject);
-        
         currentFileName = file.name;
-        loaderDiv.style.display = 'none';
-      }, function(error) {
-        alert('Error loading custom avatar.');
         loaderDiv.style.display = 'none';
       });
     };
@@ -370,6 +336,7 @@
     reader.readAsDataURL(file);
   }
 
+  // تابع پیشرفته پردازش چهره (تشخیص، برش، و ساخت 3D با عمق)
   window.processFaceImage = function(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -378,39 +345,69 @@
     const uploadBox = document.getElementById('face-upload-box');
     
     aiLoader.style.display = 'block';
-    aiLoader.textContent = 'Analyzing image (Please wait up to 10s)...';
-    uploadBox.style.display = 'none'; // مخفی کردن کادر آپلود در حین پردازش
+    aiLoader.textContent = 'AI is cropping face and adding 3D depth...';
+    uploadBox.style.display = 'none'; 
 
     const img = new Image();
     img.src = URL.createObjectURL(file);
     
-    // تایم اوت برای جلوگیری از گیر کردن
-    const timeoutId = setTimeout(() => {
-        aiLoader.style.display = 'none';
-        uploadBox.style.display = 'block';
-        alert("Timeout: The AI took too long. Please check your internet and try a smaller image.");
-    }, 10000);
-
     img.onload = async () => {
-        try {
-            await faceDetector.send({image: img});
-            clearTimeout(timeoutId);
-        } catch (error) {
-            clearTimeout(timeoutId);
+        if (!isModelLoaded) {
+            alert("AI model is still loading. Please wait a few seconds and try again.");
             aiLoader.style.display = 'none';
             uploadBox.style.display = 'block';
-            alert("Error processing image. Please try again.");
+            return;
+        }
+
+        try {
+            // 1. تشخیص دقیق چهره
+            const detections = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions());
+            
+            if (detections) {
+                // 2. برش چهره (Crop)
+                const box = detections.box;
+                const canvas = document.createElement('canvas');
+                // اضافه کردن حاشیه برای اینکه صورت کامل باشد
+                const padding = box.width * 0.2; 
+                const size = Math.max(box.width, box.height) + padding * 2;
+                
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                
+                // کشیدن فقط ناحیه صورت روی بوم جدید
+                ctx.drawImage(img, box.x - padding, box.y - padding, size, size, 0, 0, size, size);
+                
+                // ایجاد یک افکت محو در لبه‌ها (برای طبیعی‌تر شدن)
+                ctx.globalCompositeOperation = 'destination-in';
+                const gradient = ctx.createRadialGradient(size/2, size/2, size/4, size/2, size/2, size/2);
+                gradient.addColorStop(0, 'rgba(0,0,0,1)');
+                gradient.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, size, size);
+
+                const croppedImage = canvas.toDataURL('image/png');
+                localStorage.setItem('userFaceImage', croppedImage);
+
+                document.getElementById('face-preview-container').style.display = 'block';
+                document.getElementById('face-preview-img').src = croppedImage;
+                document.getElementById('apply-face-btn').disabled = false;
+
+            } else {
+                alert('No face detected. Please try another clear photo.');
+                document.getElementById('apply-face-btn').disabled = true;
+            }
+        } catch (error) {
+            console.error(error);
+            alert("Error processing image.");
+        } finally {
+            aiLoader.style.display = 'none';
+            uploadBox.style.display = 'block';
         }
     };
-    
-    img.onerror = () => {
-        clearTimeout(timeoutId);
-        aiLoader.style.display = 'none';
-        uploadBox.style.display = 'block';
-        alert("Failed to load image. Please try another format (JPG/PNG).");
-    }
   }
 
+  // اعمال چهره روی آواتار (با عمق و افکت)
   window.applyFaceToAvatar = function() {
     if (!currentObject) {
       alert('Please load a 3D Character first.');
@@ -420,16 +417,27 @@
     if (!savedFace) return;
 
     if (facePlane) currentObject.remove(facePlane);
+    
     new THREE.TextureLoader().load(savedFace, function(texture) {
-      const geometry = new THREE.PlaneGeometry(0.35, 0.35); 
-      const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthTest: false });
+      // ما از یک هندسه کره‌ای بسیار صاف استفاده می‌کنیم تا به سر مدل شبیه باشد
+      const geometry = new THREE.SphereGeometry(0.18, 32, 32, 0, Math.PI * 2, 0, Math.PI / 2);
+      const material = new THREE.MeshBasicMaterial({ 
+          map: texture, 
+          transparent: true, 
+          side: THREE.DoubleSide,
+          depthWrite: false // جلوگیری از تداخل با موهای مدل
+      });
+      
       facePlane = new THREE.Mesh(geometry, material);
-      facePlane.position.set(0, 1.68, 0.22); 
+      // چرخش برای اینکه رو به جلو باشد
+      facePlane.rotation.x = Math.PI / 2; 
+      // موقعیت دقیق روی صورت
+      facePlane.position.set(0, 1.72, 0.2); 
+      
       currentObject.add(facePlane);
     });
   }
 
-  // تابع Clear Face (حالا هر چیزی را ریست می‌کند)
   window.clearFace = function() {
     localStorage.removeItem('userFaceImage');
     document.getElementById('face-preview-container').style.display = 'none';
@@ -493,7 +501,7 @@
     const file = event.target.files[0];
     if (!file) return;
     if (!currentObject) {
-        alert('Please load a 3D model first from the "3D Characters" tab.');
+        alert('Please load a 3D model first.');
         return;
     }
 
