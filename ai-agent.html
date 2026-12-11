@@ -67,6 +67,10 @@
   .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
   .project-item { padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; }
   .project-item:hover { background: var(--green-light); border-color: var(--green); }
+  
+  .upload-project-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; background: var(--green-light); color: var(--green); border: 1px dashed var(--green); border-radius: 8px; cursor: pointer; font-weight: bold; margin-bottom: 15px; transition: 0.2s; }
+  .upload-project-btn:hover { background: var(--green); color: white; }
+  
   .btn-close-modal { width: 100%; padding: 10px; margin-top: 15px; background: var(--muted); color: white; border: none; border-radius: 7px; cursor: pointer; font-weight: bold; }
 
   @media(max-width: 600px) { .message { max-width: 90%; } .input-wrapper { padding: 10px; } }
@@ -130,17 +134,26 @@
   </div>
   
   <input type="file" id="imageInput" accept="image/*,video/*" style="display:none" onchange="handleImageUpload(event)">
-  <input type="file" id="docInput" accept=".txt,.md,.pdf" style="display:none" onchange="handleDocUpload(event)">
+  <input type="file" id="docInput" accept=".txt,.md,.html,.css,.js" style="display:none" onchange="handleDocUpload(event)">
 </div>
 
 <!-- مودال پروژه‌ها -->
 <div class="modal" id="projectsModal" onclick="closeModalOnBackground(event)">
   <div class="modal-content">
     <div class="modal-header">
-      <h3 style="margin:0;">Your Saved Projects</h3>
+      <h3 style="margin:0;">Your Projects</h3>
       <button onclick="closeProjectsModal()" style="background:none; border:none; font-size:24px; cursor:pointer;">&times;</button>
     </div>
+    
+    <!-- دکمه آپلود پروژه داخل مودال -->
+    <div class="upload-project-btn" onclick="document.getElementById('projectInput').click()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+      Upload Project File (HTML/JS)
+    </div>
+    <input type="file" id="projectInput" accept=".html,.css,.js,.txt" style="display:none" onchange="handleProjectUpload(event)">
+
     <div id="projectsList"></div>
+    
     <button class="btn-close-modal" onclick="closeProjectsModal()">Close & Return to Chat</button>
   </div>
 </div>
@@ -259,14 +272,31 @@
     const file = event.target.files[0];
     if (!file) return;
     uploadMenu.classList.remove('active');
+    readFileAndSend(file);
+  }
 
+  // آپلود پروژه از داخل مودال
+  function handleProjectUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    projectsModal.classList.remove('active');
+    readFileAndSend(file);
+  }
+
+  // تابع مشترک خواندن فایل و ارسال به هوش مصنوعی
+  function readFileAndSend(file) {
     const reader = new FileReader();
     reader.onload = function(e) {
-      const text = e.target.result;
-      addUserMessage(`[Uploaded Document: ${file.name}]`);
-      
-      const prompt = `I have uploaded a document named "${file.name}". Here is the text content:\n\n${text}\n\nPlease summarize it or tell me what you can do with it.`;
-      sendMessageToAI(prompt);
+      let text = e.target.result;
+      // اگر فایل باینری بود، فقط اسمش را بفرست
+      if (file.name.endsWith('.html') || file.name.endsWith('.txt') || file.name.endsWith('.js') || file.name.endsWith('.css')) {
+        addUserMessage(`[Uploaded File: ${file.name}]`);
+        const prompt = `I have uploaded a file named "${file.name}". Here is the content:\n\n\`\`\`\n${text}\n\`\`\`\n\nPlease analyze it, fix any bugs, or tell me how to improve it.`;
+        sendMessageToAI(prompt);
+      } else {
+        addUserMessage(`[Uploaded Binary File: ${file.name}]`);
+        addAiMessage("I have received your file. However, I can only read text-based files (HTML, TXT, JS, CSS). For images, please use the Image Upload option.");
+      }
     };
     reader.readAsText(file);
   }
@@ -398,7 +428,7 @@
     let projects = JSON.parse(localStorage.getItem('mycelor_projects')) || [];
     
     if (projects.length === 0) {
-      list.innerHTML = '<p style="text-align:center; color:var(--muted);">No projects saved yet.</p>';
+      list.innerHTML = '<p style="text-align:center; color:var(--muted); font-size:14px;">No projects saved yet. Upload a file above or generate one in chat.</p>';
     } else {
       projects.forEach((proj, index) => {
         const div = document.createElement('div');
@@ -421,7 +451,6 @@
     projectsModal.classList.remove('active');
   }
 
-  // بستن مودال با کلیک روی پس‌زمینه تیره
   function closeModalOnBackground(event) {
     if (event.target === projectsModal) {
       closeProjectsModal();
