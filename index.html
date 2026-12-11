@@ -46,7 +46,7 @@ header { height: 82px; display: flex; align-items: center; border-bottom: 1px so
 .brand img { width: 140px; height: auto; object-fit: contain; display: block; }
 .nav-container { display: flex; align-items: center; gap: 25px; }
 nav { display: flex; gap: 20px; align-items: center; }
-nav a { font-size: 13px; color: #526258; font-weight: 600; transition: color 0.2s; white-space: nowrap; }
+nav a { font-size: 13px; color: #526258; font-weight: 600; transition: color 0.2s; white-space: nowrap; cursor: pointer; }
 nav a:hover { color: var(--green); }
 
 /* منوی کشویی Free Tools */
@@ -69,7 +69,6 @@ nav a:hover { color: var(--green); }
 .dropdown-content a {
   color: var(--ink);
   padding: 12px 16px;
-  text-decoration: none;
   display: block;
   font-size: 13px;
   font-weight: 600;
@@ -77,12 +76,8 @@ nav a:hover { color: var(--green); }
   transition: 0.2s;
 }
 .dropdown-content a:last-child { border-bottom: none; }
-.dropdown-content a:hover {
-  background-color: var(--green-light);
-  color: var(--green);
-}
-.dropdown:hover .dropdown-content { display: block; }
-/* برای موبایل که hover وجود ندارد، با کلیک باز می‌شود (با جاوااسکریپت) */
+.dropdown-content a:hover { background-color: var(--green-light); color: var(--green); }
+/* نمایش با کلاس active (با جاوااسکریپت) */
 .dropdown.active .dropdown-content { display: block; }
 
 /* Language Switcher */
@@ -226,8 +221,8 @@ footer { padding: 60px 0 30px; border-top: 1px solid var(--line); background: wh
         <a href="#contact">Contact</a>
         
         <!-- منوی کشویی Free Tools -->
-        <div class="dropdown" onclick="this.classList.toggle('active')">
-          <a href="javascript:void(0)">Free Tools ▾</a>
+        <div class="dropdown" id="toolsDropdown">
+          <a href="javascript:void(0)" onclick="toggleDropdown(event)">Free Tools ▾</a>
           <div class="dropdown-content">
             <a href="avatar-studio.html">3D Studio</a>
             <a href="face-filter.html">Face Filter (Soon)</a>
@@ -368,7 +363,6 @@ footer { padding: 60px 0 30px; border-top: 1px solid var(--line); background: wh
     </div>
   </section>
 
-  <!-- Products Section -->
   <section class="section" id="products">
     <div class="wrap">
       <div class="eyebrow">The ecosystem</div>
@@ -543,6 +537,13 @@ footer { padding: 60px 0 30px; border-top: 1px solid var(--line); background: wh
 </footer>
 
 <script>
+  // تابع باز و بسته کردن منوی Free Tools
+  function toggleDropdown(event) {
+    event.stopPropagation(); // جلوگیری از بسته شدن فوری
+    document.getElementById('toolsDropdown').classList.toggle('active');
+  }
+
+  // بستن منوها با کلیک در بیرون
   window.onclick = function(event) {
     if (!event.target.matches('.lang-btn') && !event.target.matches('.lang-btn *')) {
       var dropdowns = document.getElementsByClassName("lang-menu");
@@ -554,9 +555,9 @@ footer { padding: 60px 0 30px; border-top: 1px solid var(--line); background: wh
       }
     }
     
-    // بستن منوی کشویی Free Tools در صورت کلیک بیرون
+    // بستن منوی Free Tools
     if (!event.target.matches('.dropdown') && !event.target.matches('.dropdown *')) {
-        var toolDropdown = document.querySelector('.dropdown');
+        var toolDropdown = document.getElementById('toolsDropdown');
         if (toolDropdown.classList.contains('active')) {
             toolDropdown.classList.remove('active');
         }
