@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>MYCELOR - One Network. Many Possibilities.</title>
     <style>
         /* ==================== تنظیمات کلی ==================== */
@@ -17,6 +17,7 @@
             background-color: #f2f6f3; /* رنگ پس‌زمینه سبز/کرم بسیار روشن */
             color: #333;
             line-height: 1.6;
+            overflow-x: hidden; /* جلوگیری از اسکرول افقی */
         }
 
         /* ==================== استایل هدر (ردیفی) ==================== */
@@ -263,6 +264,7 @@
             justify-content: center;
             align-items: center;
             min-height: 300px;
+            width: 100%;
         }
 
         .hero-image-container svg {
@@ -298,7 +300,7 @@
     <header class="site-header">
         <!-- لوگو -->
         <div class="header-logo">
-            <!-- در اینجا آدرس لوگوی اصلی خود را قرار دهید -->
+            <!-- لینک لوگوی خود را اینجا قرار دهید -->
             <img src="https://via.placeholder.com/150x50/fdfbf7/2e6b4e?text=MYCELOR" alt="MYCELOR Logo">
         </div>
 
@@ -370,9 +372,12 @@
             <a href="#" class="btn btn-secondary">Discover MYCELOR</a>
         </div>
 
-        <!-- تصویر پایین صفحه (به جای عکس اصلی شما، یک طرح SVG ساده قرار دادم) -->
+        <!-- تصویر پایین صفحه -->
         <div class="hero-image-container">
-            <!-- اینجا می‌توانید آدرس عکس خود را در تگ img قرار دهید -->
+            <!-- در اینجا می‌توانید آدرس عکس خود را در تگ img قرار دهید -->
+            <!-- <img src="your-image-url.jpg" style="width:100%; border-radius:12px;" alt="Network"> -->
+            
+            <!-- طرح SVG پیش‌فرض به جای عکس -->
             <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
                 <g fill="none" stroke="#2e6b4e" stroke-width="1.5">
                     <circle cx="100" cy="100" r="40" fill="#2e6b4e" opacity="0.2"/>
