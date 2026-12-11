@@ -77,7 +77,6 @@ nav a:hover { color: var(--green); }
 }
 .dropdown-content a:last-child { border-bottom: none; }
 .dropdown-content a:hover { background-color: var(--green-light); color: var(--green); }
-/* نمایش با کلاس active (با جاوااسکریپت) */
 .dropdown.active .dropdown-content { display: block; }
 
 /* Language Switcher */
@@ -225,7 +224,7 @@ footer { padding: 60px 0 30px; border-top: 1px solid var(--line); background: wh
           <a href="javascript:void(0)" onclick="toggleDropdown(event)">Free Tools ▾</a>
           <div class="dropdown-content">
             <a href="avatar-studio.html">3D Studio</a>
-            <a href="face-filter.html">Face Filter (Soon)</a>
+            <!-- در آینده اگر ابزار جدیدی اضافه شد، اینجا قرار می‌گیرد -->
           </div>
         </div>
       </nav>
@@ -236,109 +235,8 @@ footer { padding: 60px 0 30px; border-top: 1px solid var(--line); background: wh
           <span>Language</span>
         </div>
         <div class="lang-menu" id="langMenu">
-          <a onclick="changeLang('af')">Afrikaans</a>
-          <a onclick="changeLang('sq')">Albanian</a>
-          <a onclick="changeLang('am')">Amharic</a>
-          <a onclick="changeLang('ar')">العربية (Arabic)</a>
-          <a onclick="changeLang('hy')">Armenian</a>
-          <a onclick="changeLang('az')">Azerbaijani</a>
-          <a onclick="changeLang('eu')">Basque</a>
-          <a onclick="changeLang('be')">Belarusian</a>
-          <a onclick="changeLang('bn')">Bengali</a>
-          <a onclick="changeLang('bs')">Bosnian</a>
-          <a onclick="changeLang('bg')">Bulgarian</a>
-          <a onclick="changeLang('ca')">Catalan</a>
-          <a onclick="changeLang('ceb')">Cebuano</a>
-          <a onclick="changeLang('ny')">Chichewa</a>
-          <a onclick="changeLang('zh-CN')">中文 (Chinese)</a>
-          <a onclick="changeLang('co')">Corsican</a>
-          <a onclick="changeLang('hr')">Croatian</a>
-          <a onclick="changeLang('cs')">Czech</a>
-          <a onclick="changeLang('da')">Danish</a>
-          <a onclick="changeLang('nl')">Dutch</a>
-          <a onclick="changeLang('en')" style="color: var(--green); font-weight: bold;">English (Original)</a>
-          <a onclick="changeLang('eo')">Esperanto</a>
-          <a onclick="changeLang('et')">Estonian</a>
-          <a onclick="changeLang('tl')">Filipino</a>
-          <a onclick="changeLang('fi')">Finnish</a>
-          <a onclick="changeLang('fr')">Français (French)</a>
-          <a onclick="changeLang('fy')">Frisian</a>
-          <a onclick="changeLang('gl')">Galician</a>
-          <a onclick="changeLang('ka')">Georgian</a>
-          <a onclick="changeLang('de')">Deutsch (German)</a>
-          <a onclick="changeLang('el')">Greek</a>
-          <a onclick="changeLang('gu')">Gujarati</a>
-          <a onclick="changeLang('ht')">Haitian Creole</a>
-          <a onclick="changeLang('ha')">Hausa</a>
-          <a onclick="changeLang('haw')">Hawaiian</a>
-          <a onclick="changeLang('iw')">Hebrew</a>
-          <a onclick="changeLang('hi')">Hindi</a>
-          <a onclick="changeLang('hmn')">Hmong</a>
-          <a onclick="changeLang('hu')">Hungarian</a>
-          <a onclick="changeLang('is')">Icelandic</a>
-          <a onclick="changeLang('ig')">Igbo</a>
-          <a onclick="changeLang('id')">Indonesian</a>
-          <a onclick="changeLang('ga')">Irish</a>
-          <a onclick="changeLang('it')">Italian</a>
-          <a onclick="changeLang('ja')">日本語 (Japanese)</a>
-          <a onclick="changeLang('jw')">Javanese</a>
-          <a onclick="changeLang('kn')">Kannada</a>
-          <a onclick="changeLang('kk')">Kazakh</a>
-          <a onclick="changeLang('km')">Khmer</a>
-          <a onclick="changeLang('ko')">Korean</a>
-          <a onclick="changeLang('ku')">Kurdish</a>
-          <a onclick="changeLang('ky')">Kyrgyz</a>
-          <a onclick="changeLang('lo')">Lao</a>
-          <a onclick="changeLang('la')">Latin</a>
-          <a onclick="changeLang('lv')">Latvian</a>
-          <a onclick="changeLang('lt')">Lithuanian</a>
-          <a onclick="changeLang('lb')">Luxembourgish</a>
-          <a onclick="changeLang('mk')">Macedonian</a>
-          <a onclick="changeLang('mg')">Malagasy</a>
-          <a onclick="changeLang('ms')">Malay</a>
-          <a onclick="changeLang('ml')">Malayalam</a>
-          <a onclick="changeLang('mt')">Maltese</a>
-          <a onclick="changeLang('mi')">Maori</a>
-          <a onclick="changeLang('mr')">Marathi</a>
-          <a onclick="changeLang('mn')">Mongolian</a>
-          <a onclick="changeLang('my')">Myanmar (Burmese)</a>
-          <a onclick="changeLang('ne')">Nepali</a>
-          <a onclick="changeLang('no')">Norwegian</a>
-          <a onclick="changeLang('ps')">Pashto</a>
           <a onclick="changeLang('fa')">فارسی (Persian)</a>
-          <a onclick="changeLang('pl')">Polish</a>
-          <a onclick="changeLang('pt')">Portuguese</a>
-          <a onclick="changeLang('pa')">Punjabi</a>
-          <a onclick="changeLang('ro')">Romanian</a>
-          <a onclick="changeLang('ru')">Русский (Russian)</a>
-          <a onclick="changeLang('sm')">Samoan</a>
-          <a onclick="changeLang('gd')">Scots Gaelic</a>
-          <a onclick="changeLang('sr')">Serbian</a>
-          <a onclick="changeLang('st')">Sesotho</a>
-          <a onclick="changeLang('sn')">Shona</a>
-          <a onclick="changeLang('sd')">Sindhi</a>
-          <a onclick="changeLang('si')">Sinhala</a>
-          <a onclick="changeLang('sk')">Slovak</a>
-          <a onclick="changeLang('sl')">Slovenian</a>
-          <a onclick="changeLang('so')">Somali</a>
-          <a onclick="changeLang('es')">Español (Spanish)</a>
-          <a onclick="changeLang('su')">Sundanese</a>
-          <a onclick="changeLang('sw')">Swahili</a>
-          <a onclick="changeLang('sv')">Swedish</a>
-          <a onclick="changeLang('tg')">Tajik</a>
-          <a onclick="changeLang('ta')">Tamil</a>
-          <a onclick="changeLang('te')">Telugu</a>
-          <a onclick="changeLang('th')">Thai</a>
-          <a onclick="changeLang('tr')">Türkçe (Turkish)</a>
-          <a onclick="changeLang('uk')">Ukrainian</a>
-          <a onclick="changeLang('ur')">Urdu</a>
-          <a onclick="changeLang('uz')">Uzbek</a>
-          <a onclick="changeLang('vi')">Vietnamese</a>
-          <a onclick="changeLang('cy')">Welsh</a>
-          <a onclick="changeLang('xh')">Xhosa</a>
-          <a onclick="changeLang('yi')">Yiddish</a>
-          <a onclick="changeLang('yo')">Yoruba</a>
-          <a onclick="changeLang('zu')">Zulu</a>
+          <a onclick="changeLang('en')" style="color: var(--green); font-weight: bold;">English (Original)</a>
         </div>
       </div>
     </div>
@@ -537,13 +435,11 @@ footer { padding: 60px 0 30px; border-top: 1px solid var(--line); background: wh
 </footer>
 
 <script>
-  // تابع باز و بسته کردن منوی Free Tools
   function toggleDropdown(event) {
-    event.stopPropagation(); // جلوگیری از بسته شدن فوری
+    event.stopPropagation();
     document.getElementById('toolsDropdown').classList.toggle('active');
   }
 
-  // بستن منوها با کلیک در بیرون
   window.onclick = function(event) {
     if (!event.target.matches('.lang-btn') && !event.target.matches('.lang-btn *')) {
       var dropdowns = document.getElementsByClassName("lang-menu");
@@ -555,7 +451,6 @@ footer { padding: 60px 0 30px; border-top: 1px solid var(--line); background: wh
       }
     }
     
-    // بستن منوی Free Tools
     if (!event.target.matches('.dropdown') && !event.target.matches('.dropdown *')) {
         var toolDropdown = document.getElementById('toolsDropdown');
         if (toolDropdown.classList.contains('active')) {
