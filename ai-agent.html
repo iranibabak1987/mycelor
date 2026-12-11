@@ -19,7 +19,6 @@
 
   .agent-container { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; max-width: 1200px; margin: 0 auto; width: 95%; padding: 15px 0; overflow: hidden; }
   
-  /* پنل چت (سمت چپ) */
   .chat-panel { display: flex; flex-direction: column; background: var(--card-bg); border: 1px solid var(--border); border-radius: 15px; overflow: hidden; }
   .chat-box { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 15px; }
   
@@ -34,7 +33,6 @@
   .input-area button:hover { background: #1e5239; }
   .input-area button:disabled { background: #a0aab2; cursor: not-allowed; }
 
-  /* پنل کد (سمت راست) */
   .code-panel { display: flex; flex-direction: column; background: #1e1e1e; border-radius: 15px; overflow: hidden; border: 1px solid var(--border); }
   .code-header { padding: 10px 15px; background: #2d2d2d; color: #ccc; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
   .btn-copy { background: var(--green); color: white; border: none; padding: 5px 12px; border-radius: 5px; cursor: pointer; font-size: 12px; }
@@ -56,11 +54,12 @@
   <!-- پنل چت -->
   <div class="chat-panel">
     <div class="chat-box" id="chatBox">
-      <div class="message ai">Hello! I am your MYCELOR AI Agent. Describe the app or website you want to build (e.g., "A simple calculator" or "A shop with Supabase database"). I will guide you step-by-step and give you the final code.</div>
+      <div class="message ai">Hello! I am your MYCELOR AI Agent. I will help you build your app step-by-step. 
+      First, tell me: What kind of app or game do you want to build? (e.g., "A calculator", "A to-do list", "A simple game")</div>
     </div>
     
     <div class="input-area">
-      <textarea id="userInput" placeholder="Describe your project..." onkeypress="handleKeyPress(event)"></textarea>
+      <textarea id="userInput" placeholder="Type your answer here..." onkeypress="handleKeyPress(event)"></textarea>
       <button id="sendBtn" onclick="sendMessage()">Send</button>
     </div>
   </div>
@@ -68,10 +67,10 @@
   <!-- پنل کد -->
   <div class="code-panel">
     <div class="code-header">
-      <span>Final Generated Code (HTML)</span>
+      <span>Generated Code (HTML)</span>
       <button class="btn-copy" onclick="copyCode()">Copy Code</button>
     </div>
-    <textarea class="code-area" id="codeOutput" readonly placeholder="The final code will appear here..."></textarea>
+    <textarea class="code-area" id="codeOutput" readonly placeholder="The final code will appear here when we finish the steps..."></textarea>
   </div>
 </div>
 
@@ -80,6 +79,11 @@
   const userInput = document.getElementById('userInput');
   const sendBtn = document.getElementById('sendBtn');
   const codeOutput = document.getElementById('codeOutput');
+
+  // ذخیره تاریخچه چت برای اینکه هوش مصنوعی یادش نره
+  let chatHistory = [
+    { role: "system", content: "You are MYCELOR AI Agent, a senior developer. Your goal is to guide the user step-by-step to build an app. Do NOT write the final code yet. Ask 1-2 questions at a time to understand their needs (features, colors, etc.). Once you have enough info, tell them 'I am ready to generate the code' and only then provide the complete HTML code in a ```html block." }
+  ];
 
   function handleKeyPress(e) {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -96,43 +100,42 @@
     userInput.value = '';
     sendBtn.disabled = true;
     
-    const loadingMsg = addMessage("Analyzing project and generating steps...", 'ai loading');
+    // اضافه کردن پیام به تاریخچه
+    chatHistory.push({ role: "user", content: text });
 
-    // پرامپت مهندسی شده برای نقش "ایجنت راهنما"
-    const systemPrompt = `You are MYCELOR AI Agent, a senior developer. The user wants to build: "${text}". 
-    1. Provide a step-by-step guide (where to go, what to click, how to setup Supabase/Cloudflare/GitHub if needed).
-    2. At the very end, provide the COMPLETE, single-file HTML code that combines HTML, CSS, and JS.
-    3. Format the response clearly. Only output raw code at the end, enclosed in \`\`\`html ... \`\`\` markers.`;
+    const loadingMsg = addMessage("Thinking...", 'ai loading');
 
     try {
-      // استفاده از Pollinations (رایگان)
-      const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(systemPrompt)}`);
-      let aiText = await response.text();
+      // ارسال کل تاریخچه به هوش مصنوعی
+      const response = await fetch('https://text.pollinations.ai/openai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: "openai",
+          messages: chatHistory
+        })
+      });
+
+      const data = await response.json();
+      const aiText = data.choices[0].message.content;
 
       chatBox.removeChild(loadingMsg);
+      
+      // اضافه کردن جواب هوش مصنوعی به تاریخچه
+      chatHistory.push({ role: "assistant", content: aiText });
 
-      // جدا کردن کد از متن راهنما
+      // جدا کردن کد از متن (اگر وجود داشته باشد)
       const codeRegex = /```html([\s\S]*?)```/;
       const codeMatch = aiText.match(codeRegex);
 
-      let guideText = aiText;
-      let extractedCode = "";
-
       if (codeMatch && codeMatch[1]) {
-        // کد را از بلاک استخراج می‌کنیم
-        extractedCode = codeMatch[1].trim();
-        // متن راهنما را بدون بلاک کد جدا می‌کنیم
-        guideText = aiText.replace(codeRegex, '').trim();
-        
-        // نمایش کد در پنل راست
-        codeOutput.value = extractedCode;
+        // کد را در پنل راست نمایش بده
+        codeOutput.value = codeMatch[1].trim();
+        // متن راهنما را بدون بلاک کد نمایش بده
+        addMessage(aiText.replace(codeRegex, '').trim(), 'ai');
       } else {
-        // اگر هوش مصنوعی فرمت را رعایت نکرد، کل متن را نمایش می‌دهیم
-        codeOutput.value = "AI did not output a clean code block. Here is the raw text:\n\n" + aiText;
+        addMessage(aiText, 'ai');
       }
-
-      // نمایش راهنما در چت
-      addMessage(guideText, 'ai');
 
     } catch (error) {
       chatBox.removeChild(loadingMsg);
@@ -154,7 +157,7 @@
 
   function copyCode() {
     if (!codeOutput.value) {
-      alert("No code to copy yet!");
+      alert("No code generated yet! Keep chatting with the AI.");
       return;
     }
     codeOutput.select();
