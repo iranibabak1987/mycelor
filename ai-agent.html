@@ -7,33 +7,23 @@
 <link rel="icon" type="image/png" href="icon-512.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { 
-    --bg: #f7faf7; 
-    --card-bg: #ffffff; 
-    --text: #17251e; 
-    --muted: #64736a; 
-    --green: #286b4c; 
-    --green-light: #edf6ef; 
-    --border: #e2ebe4; 
-  }
+  :root { --bg: #f7faf7; --card-bg: #ffffff; --text: #17251e; --muted: #64736a; --green: #286b4c; --green-light: #edf6ef; --border: #e2ebe4; }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; overflow: hidden; }
   body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; line-height: 1.8; display: flex; flex-direction: column; }
   a { color: inherit; text-decoration: none; }
   
   /* هدر */
-  .top-bar { padding: 12px 20px; background: var(--card-bg); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; z-index: 10; flex-shrink: 0; }
+  .top-bar { padding: 12px 20px; background: var(--card-bg); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; z-index: 10; flex-shrink: 0; flex-wrap: wrap; gap: 10px; }
   .back-btn { display: inline-flex; align-items: center; gap: 5px; padding: 8px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; font-size: 13px; color: var(--muted); }
   h1 { font-size: 18px; margin: 0; color: var(--green); font-weight: 800; display: flex; align-items: center; gap: 8px; }
   
-  /* دکمه چت جدید */
-  .new-chat-btn { display: inline-flex; align-items: center; gap: 5px; background: var(--green-light); color: var(--green); border: 1px solid var(--border); padding: 8px 15px; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s; }
-  .new-chat-btn:hover { background: var(--green); color: white; border-color: var(--green); }
+  .header-actions { display: flex; gap: 8px; }
+  .action-btn { display: inline-flex; align-items: center; gap: 5px; background: var(--green-light); color: var(--green); border: 1px solid var(--border); padding: 8px 12px; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+  .action-btn:hover { background: var(--green); color: white; border-color: var(--green); }
 
   /* محیط چت */
   .chat-container { flex: 1; display: flex; flex-direction: column; max-width: 900px; margin: 0 auto; width: 100%; overflow: hidden; position: relative; }
-  
-  /* باکس پیام‌ها */
   .chat-box { flex: 1; overflow-y: auto; padding: 20px 20px 100px 20px; display: flex; flex-direction: column; gap: 20px; scroll-behavior: smooth; }
   
   /* پیام‌ها */
@@ -44,16 +34,15 @@
 
   /* بلاک کد */
   .code-block { background: #1e1e1e; color: #d4d4d4; padding: 15px; border-radius: 12px; font-family: monospace; font-size: 13px; overflow-x: auto; margin-top: 10px; direction: ltr; text-align: left; position: relative; }
-  .code-block .btn-copy { position: absolute; top: 5px; right: 5px; background: var(--green); color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 11px; }
-  .code-block .btn-download { position: absolute; top: 5px; right: 70px; background: #333; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 11px; }
+  .code-actions { display: flex; gap: 5px; margin-top: 10px; }
+  .code-btn { background: var(--green); color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: bold; }
+  .code-btn.download { background: #333; }
 
-  /* تصویر */
   .ai-image { max-width: 100%; border-radius: 12px; margin-top: 10px; }
 
   /* ناحیه ورودی */
   .input-wrapper { position: absolute; bottom: 0; left: 0; width: 100%; padding: 15px; background: linear-gradient(to top, var(--bg) 70%, transparent); flex-shrink: 0; }
   .input-box { display: flex; align-items: flex-end; gap: 10px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 25px; padding: 10px 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
-  
   .input-box textarea { flex: 1; padding: 10px 5px; border: none; border-radius: 20px; font-family: inherit; font-size: 15px; resize: none; outline: none; background: transparent; max-height: 120px; height: 45px; }
   
   .input-actions { display: flex; gap: 5px; align-items: center; }
@@ -63,15 +52,21 @@
   
   .send-btn { display: flex; align-items: center; gap: 5px; background: var(--green); color: white; border: none; padding: 10px 15px; border-radius: 20px; font-weight: bold; cursor: pointer; transition: 0.2s; }
   .send-btn:hover { background: #1e5239; }
-  .send-btn:disabled { background: #a0aab2; }
-  .send-btn svg { width: 16px; height: 16px; }
 
   /* منوی آپلود */
-  .upload-menu { display: none; position: absolute; bottom: 80px; left: 20px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 15px; padding: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); z-index: 20; flex-direction: column; gap: 5px; }
+  .upload-menu { display: none; position: absolute; bottom: 80px; left: 20px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 15px; padding: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); z-index: 20; flex-direction: column; gap: 5px; width: 200px; }
   .upload-menu.active { display: flex; }
-  .upload-option { display: flex; align-items: center; gap: 10px; padding: 10px 20px; cursor: pointer; border-radius: 8px; font-size: 14px; }
+  .upload-option { display: flex; align-items: center; gap: 10px; padding: 10px 15px; cursor: pointer; border-radius: 8px; font-size: 14px; }
   .upload-option:hover { background: var(--green-light); color: var(--green); }
   .upload-option svg { width: 18px; height: 18px; color: var(--green); }
+
+  /* مودال پروژه‌ها */
+  .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center; }
+  .modal.active { display: flex; }
+  .modal-content { background: var(--card-bg); padding: 20px; border-radius: 15px; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .project-item { padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; }
+  .project-item:hover { background: var(--green-light); border-color: var(--green); }
 
   @media(max-width: 600px) { .message { max-width: 90%; } .input-wrapper { padding: 10px; } }
 </style>
@@ -80,15 +75,21 @@
 <div class="top-bar">
   <div style="display:flex; align-items:center; gap:10px;">
     <a href="index.html" class="back-btn">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
       Back
     </a>
     <h1>MYCELOR AI</h1>
   </div>
-  <button class="new-chat-btn" onclick="startNewChat()">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-    New Chat
-  </button>
+  <div class="header-actions">
+    <button class="action-btn" onclick="openProjectsModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+      Projects
+    </button>
+    <button class="action-btn" onclick="startNewChat()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      New Chat
+    </button>
+  </div>
 </div>
 
 <div class="chat-container">
@@ -96,13 +97,17 @@
 
   <!-- منوی آپلود -->
   <div class="upload-menu" id="uploadMenu">
-    <div class="upload-option" onclick="document.getElementById('fileInput').click()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+    <div class="upload-option" onclick="document.getElementById('imageInput').click()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
       Upload Image / Video
     </div>
+    <div class="upload-option" onclick="document.getElementById('docInput').click()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+      Upload Document (TXT/MD)
+    </div>
     <div class="upload-option" onclick="generateImage()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
-      Generate Image from Text
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
+      Generate Image
     </div>
   </div>
 
@@ -110,19 +115,32 @@
   <div class="input-wrapper">
     <div class="input-box">
       <button class="icon-btn" onclick="toggleUploadMenu()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
       </button>
       <textarea id="userInput" placeholder="Ask anything or describe the app to build..." onkeypress="handleKeyPress(event)"></textarea>
       
       <div class="input-actions">
         <button class="send-btn" id="sendBtn" onclick="sendMessage()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
           Send
         </button>
       </div>
     </div>
   </div>
-  <input type="file" id="fileInput" accept="image/*,video/*" style="display:none" onchange="handleFileUpload(event)">
+  
+  <input type="file" id="imageInput" accept="image/*,video/*" style="display:none" onchange="handleImageUpload(event)">
+  <input type="file" id="docInput" accept=".txt,.md,.pdf" style="display:none" onchange="handleDocUpload(event)">
+</div>
+
+<!-- مودال پروژه‌ها -->
+<div class="modal" id="projectsModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 style="margin:0;">Your Saved Projects</h3>
+      <button onclick="closeProjectsModal()" style="background:none; border:none; font-size:20px; cursor:pointer;">&times;</button>
+    </div>
+    <div id="projectsList"></div>
+  </div>
 </div>
 
 <script>
@@ -141,10 +159,9 @@
 
   if (uiMessages.length === 0) {
     uiMessages.push({ 
-      id: Date.now().toString() + Math.random().toString(),
+      id: Date.now().toString(),
       text: "Welcome to MYCELOR AI. What are we building today?", 
-      type: "ai", 
-      isCode: false 
+      type: "ai", isCode: false 
     });
   }
 
@@ -157,28 +174,7 @@
     chatBox.innerHTML = '';
     uiMessages.forEach(msg => {
       if (msg.isCode) {
-        const msgDiv = document.createElement('div');
-        msgDiv.className = 'message ai';
-        msgDiv.innerHTML = `<p>${msg.text}</p>`;
-        
-        const codeBlock = document.createElement('div');
-        codeBlock.className = 'code-block';
-        codeBlock.textContent = msg.code;
-        
-        const copyBtn = document.createElement('button');
-        copyBtn.className = 'btn-copy';
-        copyBtn.textContent = 'Copy';
-        copyBtn.onclick = () => { navigator.clipboard.writeText(msg.code); alert('Copied!'); };
-        
-        const downloadBtn = document.createElement('button');
-        downloadBtn.className = 'btn-download';
-        downloadBtn.textContent = 'Download';
-        downloadBtn.onclick = () => downloadCode(msg.code);
-
-        codeBlock.appendChild(copyBtn);
-        codeBlock.appendChild(downloadBtn);
-        msgDiv.appendChild(codeBlock);
-        chatBox.appendChild(msgDiv);
+        renderCodeInDOM(msg.text, msg.code);
       } else if (msg.isHtml) {
         const msgDiv = document.createElement('div');
         msgDiv.className = 'message ai';
@@ -194,62 +190,7 @@
     chatBox.scrollTop = chatBox.scrollHeight;
   }
 
-  function startNewChat() {
-    if(confirm("Are you sure you want to start a new chat? This will clear your conversation.")) {
-      localStorage.removeItem('mycelor_chat_history');
-      localStorage.removeItem('mycelor_ui_messages');
-      chatHistory = [systemMessage];
-      uiMessages = [{
-        id: Date.now().toString(),
-        text: "Welcome to MYCELOR AI. What are we building today?", 
-        type: "ai", 
-        isCode: false
-      }];
-      saveToMemory();
-      renderMessages();
-    }
-  }
-
-  function toggleUploadMenu() {
-    uploadMenu.classList.toggle('active');
-  }
-
-  function handleKeyPress(e) {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      sendMessage();
-    }
-  }
-
-  function addUserMessage(text) {
-    const msg = { id: Date.now().toString() + Math.random().toString(), text: text, type: 'user', isCode: false };
-    uiMessages.push(msg);
-    saveToMemory();
-    
-    const msgDiv = document.createElement('div');
-    msgDiv.className = `message user`;
-    msgDiv.textContent = text;
-    chatBox.appendChild(msgDiv);
-    chatBox.scrollTop = chatBox.scrollHeight;
-  }
-
-  function addAiMessage(text) {
-    const msg = { id: Date.now().toString() + Math.random().toString(), text: text, type: 'ai', isCode: false };
-    uiMessages.push(msg);
-    saveToMemory();
-    
-    const msgDiv = document.createElement('div');
-    msgDiv.className = `message ai`;
-    msgDiv.textContent = text;
-    chatBox.appendChild(msgDiv);
-    chatBox.scrollTop = chatBox.scrollHeight;
-  }
-
-  function addAiCodeMessage(textPart, code) {
-    const msg = { id: Date.now().toString() + Math.random().toString(), text: textPart, code: code, type: 'ai', isCode: true };
-    uiMessages.push(msg);
-    saveToMemory();
-
+  function renderCodeInDOM(textPart, code) {
     const msgDiv = document.createElement('div');
     msgDiv.className = 'message ai';
     msgDiv.innerHTML = `<p>${textPart}</p>`;
@@ -258,38 +199,81 @@
     codeBlock.className = 'code-block';
     codeBlock.textContent = code;
     
+    const actionsDiv = document.createElement('div');
+    actionsDiv.className = 'code-actions';
+    
     const copyBtn = document.createElement('button');
-    copyBtn.className = 'btn-copy';
-    copyBtn.textContent = 'Copy';
+    copyBtn.className = 'code-btn';
+    copyBtn.textContent = 'Copy Code';
     copyBtn.onclick = () => { navigator.clipboard.writeText(code); alert('Copied!'); };
     
     const downloadBtn = document.createElement('button');
-    downloadBtn.className = 'btn-download';
-    downloadBtn.textContent = 'Download';
+    downloadBtn.className = 'code-btn download';
+    downloadBtn.textContent = 'Download .html';
     downloadBtn.onclick = () => downloadCode(code);
-
-    codeBlock.appendChild(copyBtn);
-    codeBlock.appendChild(downloadBtn);
-    msgDiv.appendChild(codeBlock);
     
+    const saveProjBtn = document.createElement('button');
+    saveProjBtn.className = 'code-btn';
+    saveProjBtn.style.background = '#dc2743';
+    saveProjBtn.textContent = 'Save as Project';
+    saveProjBtn.onclick = () => saveProject(code);
+
+    actionsDiv.appendChild(copyBtn);
+    actionsDiv.appendChild(downloadBtn);
+    actionsDiv.appendChild(saveProjBtn);
+    
+    msgDiv.appendChild(codeBlock);
+    msgDiv.appendChild(actionsDiv);
     chatBox.appendChild(msgDiv);
-    chatBox.scrollTop = chatBox.scrollHeight;
   }
 
-  function handleFileUpload(event) {
+  function startNewChat() {
+    if(confirm("Start a new chat? This will clear current history.")) {
+      localStorage.removeItem('mycelor_chat_history');
+      localStorage.removeItem('mycelor_ui_messages');
+      chatHistory = [systemMessage];
+      uiMessages = [{ id: Date.now().toString(), text: "New chat started. What are we building today?", type: "ai", isCode: false }];
+      saveToMemory();
+      renderMessages();
+    }
+  }
+
+  function toggleUploadMenu() { uploadMenu.classList.toggle('active'); }
+
+  function handleKeyPress(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  }
+
+  // آپلود عکس
+  function handleImageUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
-    addUserMessage(`[Uploaded File: ${file.name}]`);
+    addUserMessage(`[Uploaded Image: ${file.name}]`);
     uploadMenu.classList.remove('active');
-    setTimeout(() => {
-      addAiMessage("I have received your file. Based on the screenshot, your app is rendering correctly. What would you like to change next?");
-    }, 1000);
+    setTimeout(() => addAiMessage("I have received your image. It looks great! What would you like to change?"), 1000);
+  }
+
+  // آپلود سند
+  function handleDocUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    uploadMenu.classList.remove('active');
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const text = e.target.result;
+      addUserMessage(`[Uploaded Document: ${file.name}]`);
+      
+      // ارسال متن سند به هوش مصنوعی
+      const prompt = `I have uploaded a document named "${file.name}". Here is the text content:\n\n${text}\n\nPlease summarize it or tell me what you can do with it.`;
+      sendMessageToAI(prompt);
+    };
+    reader.readAsText(file);
   }
 
   function generateImage() {
     const prompt = window.prompt("Describe the image you want to generate:");
     if (!prompt) return;
-    
     addUserMessage(prompt);
     uploadMenu.classList.remove('active');
     
@@ -302,8 +286,7 @@
     
     setTimeout(() => {
       chatBox.removeChild(loadingMsg);
-      const imageHtml = `Here is the image I generated for you:<br><img src="${imageUrl}" class="ai-image" alt="Generated Image">`;
-      
+      const imageHtml = `Here is the image I generated for you:<br><img src="${imageUrl}" class="ai-image">`;
       const msgDiv = document.createElement('div');
       msgDiv.className = 'message ai';
       msgDiv.innerHTML = imageHtml;
@@ -315,14 +298,36 @@
     }, 2000);
   }
 
+  function addUserMessage(text) {
+    uiMessages.push({ id: Date.now().toString(), text: text, type: 'user', isCode: false });
+    saveToMemory();
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `message user`;
+    msgDiv.textContent = text;
+    chatBox.appendChild(msgDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function addAiMessage(text) {
+    uiMessages.push({ id: Date.now().toString(), text: text, type: 'ai', isCode: false });
+    saveToMemory();
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `message ai`;
+    msgDiv.textContent = text;
+    chatBox.appendChild(msgDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
   async function sendMessage() {
     const text = userInput.value.trim();
     if (!text) return;
-
     addUserMessage(text);
     userInput.value = '';
+    sendMessageToAI(text);
+  }
+
+  async function sendMessageToAI(text) {
     sendBtn.disabled = true;
-    
     chatHistory.push({ role: "user", content: text });
     
     const loadingMsg = document.createElement('div');
@@ -350,11 +355,13 @@
       if (codeMatch && codeMatch[1]) {
         const code = codeMatch[1].trim();
         const textPart = aiText.replace(codeRegex, '').trim();
-        addAiCodeMessage(textPart, code);
+        
+        uiMessages.push({ id: Date.now().toString(), text: textPart, code: code, type: 'ai', isCode: true });
+        saveToMemory();
+        renderCodeInDOM(textPart, code);
       } else {
         addAiMessage(aiText);
       }
-
     } catch (error) {
       chatBox.removeChild(loadingMsg);
       addAiMessage("Network error. Please try again.");
@@ -373,7 +380,45 @@
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+  }
+
+  // مدیریت پروژه‌ها
+  function saveProject(code) {
+    const name = prompt("Enter a name for this project:");
+    if (!name) return;
+    let projects = JSON.parse(localStorage.getItem('mycelor_projects')) || [];
+    projects.push({ name: name, code: code, date: new Date().toLocaleDateString() });
+    localStorage.setItem('mycelor_projects', JSON.stringify(projects));
+    alert('Project saved successfully!');
+  }
+
+  function openProjectsModal() {
+    const list = document.getElementById('projectsList');
+    list.innerHTML = '';
+    let projects = JSON.parse(localStorage.getItem('mycelor_projects')) || [];
+    
+    if (projects.length === 0) {
+      list.innerHTML = '<p style="text-align:center; color:var(--muted);">No projects saved yet.</p>';
+    } else {
+      projects.forEach((proj, index) => {
+        const div = document.createElement('div');
+        div.className = 'project-item';
+        div.innerHTML = `<strong>${proj.name}</strong><br><small>${proj.date}</small>`;
+        div.onclick = () => {
+          document.getElementById('projectsModal').classList.remove('active');
+          addUserMessage(`[Opened Project: ${proj.name}]`);
+          renderCodeInDOM("Here is the code from your saved project:", proj.code);
+          uiMessages.push({ id: Date.now().toString(), text: "Here is the code from your saved project:", code: proj.code, type: 'ai', isCode: true });
+          saveToMemory();
+        };
+        list.appendChild(div);
+      });
+    }
+    document.getElementById('projectsModal').classList.add('active');
+  }
+
+  function closeProjectsModal() {
+    document.getElementById('projectsModal').classList.remove('active');
   }
 
   document.addEventListener('click', function(event) {
