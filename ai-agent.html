@@ -26,6 +26,10 @@
   .back-btn { display: inline-flex; padding: 8px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; font-size: 13px; color: var(--muted); }
   h1 { font-size: 18px; margin: 0; color: var(--green); font-weight: 800; display: flex; align-items: center; gap: 8px; }
   
+  /* دکمه چت جدید */
+  .new-chat-btn { background: var(--green-light); color: var(--green); border: 1px solid var(--border); padding: 8px 15px; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+  .new-chat-btn:hover { background: var(--green); color: white; border-color: var(--green); }
+
   /* محیط چت */
   .chat-container { flex: 1; display: flex; flex-direction: column; max-width: 900px; margin: 0 auto; width: 100%; overflow: hidden; position: relative; }
   
@@ -70,16 +74,16 @@
 </head>
 <body>
 <div class="top-bar">
-  <a href="index.html" class="back-btn">&larr; Back</a>
-  <h1>MYCELOR AI</h1>
+  <div style="display:flex; align-items:center; gap:10px;">
+    <a href="index.html" class="back-btn">&larr; Back</a>
+    <h1>MYCELOR AI</h1>
+  </div>
+  <button class="new-chat-btn" onclick="startNewChat()">+ New Chat</button>
 </div>
 
 <div class="chat-container">
   <div class="chat-box" id="chatBox">
-    <div class="message ai">
-      <strong>Welcome to MYCELOR AI.</strong><br><br>
-      I am your complete AI assistant. I can build apps for you, generate images, or just chat. What are we building today?
-    </div>
+    <!-- پیام‌ها با جاوااسکریپت اینجا لود می‌شوند -->
   </div>
 
   <!-- منوی آپلود -->
@@ -112,16 +116,45 @@
   const sendBtn = document.getElementById('sendBtn');
   const uploadMenu = document.getElementById('uploadMenu');
 
-  let chatHistory = [
-    { 
-      role: "system", 
-      content: `You are MYCELOR AI, an elite senior software engineer. 
-      You help users build apps and answer questions. 
-      1. If the user wants to build an app, ask 1-2 questions, then write the complete HTML/CSS/JS code inside a \`\`\`html block.
-      2. If the user sends an image/video, analyze it and describe what you see.
-      3. Be professional and concise.` 
-    }
+  // پیام پیش‌فرض سیستم
+  const systemMessage = { 
+    role: "system", 
+    content: `You are MYCELOR AI, an elite senior software engineer. 
+    You help users build apps and answer questions. 
+    1. If the user wants to build an app, ask 1-2 questions, then write the complete HTML/CSS/JS code inside a \`\`\`html block.
+    2. If the user sends an image/video, analyze it.
+    3. Be professional and concise.` 
+  };
+
+  // بارگذاری حافظه از LocalStorage
+  let chatHistory = JSON.parse(localStorage.getItem('mycelor_chat_history')) || [systemMessage];
+  let uiMessages = JSON.parse(localStorage.getItem('mycelor_ui_messages')) || [
+    { text: "Welcome to MYCELOR AI. I am your complete AI assistant. I can build apps for you, generate images, or just chat. What are we building today?", type: "ai" }
   ];
+
+  // تابع رسم پیام‌های ذخیره شده در صفحه
+  function renderMessages() {
+    chatBox.innerHTML = '';
+    uiMessages.forEach(msg => {
+      if (msg.isCode) {
+        renderCodeMessage(msg.text, msg.code);
+      } else {
+        addMessageToDOM(msg.text, msg.type);
+      }
+    });
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  // شروع چت جدید
+  function startNewChat() {
+    if(confirm("Are you sure you want to start a new chat? This will clear your current conversation history.")) {
+      localStorage.removeItem('mycelor_chat_history');
+      localStorage.removeItem('mycelor_ui_messages');
+      chatHistory = [systemMessage];
+      uiMessages = [{ text: "New chat started. What are we building today?", type: "ai" }];
+      renderMessages();
+    }
+  }
 
   function toggleUploadMenu() {
     uploadMenu.classList.toggle('active');
@@ -162,6 +195,12 @@
       msgDiv.className = 'message ai';
       msgDiv.innerHTML = `<p>Here is the image I generated for you:</p><img src="${imageUrl}" class="ai-image" alt="Generated Image">`;
       chatBox.appendChild(msgDiv);
+      
+      // ذخیره در حافظه
+      uiMessages.push({ text: prompt, type: 'user' });
+      uiMessages.push({ text: `Here is the image I generated for you: <br><img src="${imageUrl}" class="ai-image">`, type: 'ai', isHtml: true });
+      saveToMemory();
+
       chatBox.scrollTop = chatBox.scrollHeight;
     }, 2000);
   }
@@ -198,33 +237,16 @@
 
       if (codeMatch && codeMatch[1]) {
         const code = codeMatch[1].trim();
-        const msgDiv = document.createElement('div');
-        msgDiv.className = 'message ai';
-        
         const textPart = aiText.replace(codeRegex, '').trim();
-        msgDiv.innerHTML = `<p>${textPart}</p>`;
         
-        const codeBlock = document.createElement('div');
-        codeBlock.className = 'code-block';
-        codeBlock.textContent = code;
+        // نمایش در DOM
+        renderCodeMessage(textPart, code);
         
-        const copyBtn = document.createElement('button');
-        copyBtn.className = 'btn-copy';
-        copyBtn.textContent = 'Copy';
-        copyBtn.onclick = () => { navigator.clipboard.writeText(code); alert('Copied!'); };
-        
-        const downloadBtn = document.createElement('button');
-        downloadBtn.className = 'btn-download';
-        downloadBtn.textContent = 'Download';
-        downloadBtn.onclick = () => downloadCode(code);
-
-        codeBlock.appendChild(copyBtn);
-        codeBlock.appendChild(downloadBtn);
-        msgDiv.appendChild(codeBlock);
-        
-        chatBox.appendChild(msgDiv);
+        // ذخیره در حافظه
+        uiMessages.push({ text: textPart, code: code, type: 'ai', isCode: true });
       } else {
         addMessage(aiText, 'ai');
+        uiMessages.push({ text: aiText, type: 'ai' });
       }
 
     } catch (error) {
@@ -233,17 +255,61 @@
     } finally {
       sendBtn.disabled = false;
       userInput.focus();
+      saveToMemory();
       chatBox.scrollTop = chatBox.scrollHeight;
     }
   }
 
+  // رسم پیام متنی ساده
   function addMessage(text, type) {
+    addMessageToDOM(text, type);
+    uiMessages.push({ text: text, type: type });
+    chatBox.scrollTop = chatBox.scrollHeight;
+    return chatBox.lastChild;
+  }
+
+  function addMessageToDOM(text, type) {
     const msgDiv = document.createElement('div');
     msgDiv.className = `message ${type}`;
-    msgDiv.textContent = text;
+    if (type === 'ai' && text.includes('<img')) {
+      msgDiv.innerHTML = text;
+    } else {
+      msgDiv.textContent = text;
+    }
     chatBox.appendChild(msgDiv);
-    chatBox.scrollTop = chatBox.scrollHeight;
     return msgDiv;
+  }
+
+  // رسم پیام دارای کد
+  function renderCodeMessage(text, code) {
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'message ai';
+    msgDiv.innerHTML = `<p>${text}</p>`;
+    
+    const codeBlock = document.createElement('div');
+    codeBlock.className = 'code-block';
+    codeBlock.textContent = code;
+    
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'btn-copy';
+    copyBtn.textContent = 'Copy';
+    copyBtn.onclick = () => { navigator.clipboard.writeText(code); alert('Copied!'); };
+    
+    const downloadBtn = document.createElement('button');
+    downloadBtn.className = 'btn-download';
+    downloadBtn.textContent = 'Download';
+    downloadBtn.onclick = () => downloadCode(code);
+
+    codeBlock.appendChild(copyBtn);
+    codeBlock.appendChild(downloadBtn);
+    msgDiv.appendChild(codeBlock);
+    
+    chatBox.appendChild(msgDiv);
+  }
+
+  function saveToMemory() {
+    localStorage.setItem('mycelor_chat_history', JSON.stringify(chatHistory));
+    localStorage.setItem('mycelor_ui_messages', JSON.stringify(uiMessages));
   }
 
   function downloadCode(code) {
@@ -263,6 +329,9 @@
       uploadMenu.classList.remove('active');
     }
   });
+
+  // رندر اولیه در زمان لود سایت
+  renderMessages();
 </script>
 </body>
 </html>
