@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MYCELOR AI Assistant</title>
+<link rel="icon" type="image/png" href="icon-512.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #f7faf7; --card-bg: #ffffff; --text: #17251e; --muted: #64736a; --green: #286b4c; --green-light: #edf6ef; --border: #e2ebe4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; line-height: 1.8; height: 100vh; display: flex; flex-direction: column; }
+  a { color: inherit; text-decoration: none; }
+  
+  .top-bar { padding: 15px 20px; background: var(--card-bg); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .back-btn { display: inline-flex; padding: 8px 15px; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; font-size: 14px; color: var(--muted); }
+  h1 { font-size: 18px; margin: 0; color: var(--green); font-weight: 800; }
+
+  /* بخش تنظیمات اولیه کلید */
+  .setup-box { background: var(--green-light); border: 1px solid var(--border); padding: 15px; margin: 15px 20px; border-radius: 10px; display: none; }
+  .setup-box input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 7px; margin-top: 5px; font-family: inherit; }
+  .setup-box button { margin-top: 10px; padding: 10px 20px; background: var(--green); color: white; border: none; border-radius: 7px; cursor: pointer; font-weight: bold; }
+
+  .chat-container { flex: 1; display: flex; flex-direction: column; max-width: 800px; margin: 0 auto; width: 100%; padding: 20px; overflow: hidden; }
+  .chat-box { flex: 1; overflow-y: auto; padding: 20px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 15px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 15px; }
+  
+  .message { max-width: 80%; padding: 12px 18px; border-radius: 15px; font-size: 15px; line-height: 1.6; }
+  .message.user { background: var(--green); color: white; align-self: flex-end; border-bottom-right-radius: 3px; }
+  .message.ai { background: var(--green-light); color: var(--text); align-self: flex-start; border-bottom-left-radius: 3px; border: 1px solid var(--border); }
+  .message.loading { background: var(--soft); color: var(--muted); font-style: italic; }
+
+  .input-area { display: flex; gap: 10px; }
+  .input-area input { flex: 1; padding: 15px 20px; border: 1px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 15px; outline: none; background: var(--card-bg); }
+  .input-area input:focus { border-color: var(--green); }
+  .input-area button { padding: 15px 25px; background: var(--green); color: white; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.3s; }
+  .input-area button:hover { background: #1e5239; }
+  .input-area button:disabled { background: #a0aab2; cursor: not-allowed; }
+
+  @media(max-width: 600px) { .chat-container { padding: 10px; } .message { max-width: 90%; } }
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <a href="index.html" class="back-btn">&larr; Back to Home</a>
+  <h1>MYCELOR AI</h1>
+</div>
+
+<!-- کادر تنظیم کلید API -->
+<div class="setup-box" id="setupBox">
+  <strong>⚠️ API Key Required</strong><br>
+  <span style="font-size: 12px;">Please enter your Hugging Face API Key to enable the AI.</span>
+  <input type="password" id="apiKeyInput" placeholder="hf_...">
+  <button onclick="saveApiKey()">Save Key</button>
+</div>
+
+<div class="chat-container">
+  <div class="chat-box" id="chatBox">
+    <div class="message ai">Hello! I am MYCELOR AI. I am ready to help you. What's on your mind?</div>
+  </div>
+  
+  <div class="input-area">
+    <input type="text" id="userInput" placeholder="Type your message here..." onkeypress="handleKeyPress(event)">
+    <button id="sendBtn" onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<script>
+  // آدرس API
+  const API_URL = "https://api-inference.huggingface.co/models/HuggingFaceH4/zephyr-7b-beta";
+  
+  const chatBox = document.getElementById('chatBox');
+  const userInput = document.getElementById('userInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const setupBox = document.getElementById('setupBox');
+  const apiKeyInput = document.getElementById('apiKeyInput');
+
+  // بررسی اینکه آیا کلید قبلا ذخیره شده است یا نه
+  let HF_API_KEY = localStorage.getItem('mycelor_hf_key');
+
+  if (!HF_API_KEY) {
+    setupBox.style.display = 'block'; // نمایش کادر درخواست کلید
+  }
+
+  function saveApiKey() {
+    const key = apiKeyInput.value.trim();
+    if (key.startsWith('hf_')) {
+      localStorage.setItem('mycelor_hf_key', key);
+      HF_API_KEY = key;
+      setupBox.style.display = 'none';
+      alert('API Key saved successfully in your browser!');
+    } else {
+      alert('Invalid key. It should start with "hf_".');
+    }
+  }
+
+  function handleKeyPress(e) {
+    if (e.key === 'Enter') sendMessage();
+  }
+
+  async function sendMessage() {
+    if (!HF_API_KEY) {
+      alert('Please enter your API Key first.');
+      setupBox.style.display = 'block';
+      return;
+    }
+
+    const text = userInput.value.trim();
+    if (!text) return;
+
+    addMessage(text, 'user');
+    userInput.value = '';
+    sendBtn.disabled = true;
+    userInput.disabled = true;
+
+    const loadingMsg = addMessage("Thinking...", 'ai loading');
+
+    const prompt = `<|system|>\nYou are MYCELOR AI, a helpful assistant. Be friendly and concise.</s>\n<|user|>\n${text}</s>\n<|assistant|>\n`;
+
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${HF_API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          inputs: prompt,
+          parameters: { max_new_tokens: 250, temperature: 0.7, return_full_text: false }
+        })
+      });
+
+      const data = await response.json();
+      chatBox.removeChild(loadingMsg);
+
+      if (Array.isArray(data) && data.length > 0) {
+        addMessage(data[0].generated_text, 'ai');
+      } else if (data.error) {
+        addMessage("Error: " + data.error, 'ai');
+      } else {
+        addMessage("Sorry, I couldn't process that.", 'ai');
+      }
+    } catch (error) {
+      chatBox.removeChild(loadingMsg);
+      addMessage("Network error. Please try again.", 'ai');
+    } finally {
+      sendBtn.disabled = false;
+      userInput.disabled = false;
+      userInput.focus();
+    }
+  }
+
+  function addMessage(text, type) {
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `message ${type}`;
+    msgDiv.textContent = text;
+    chatBox.appendChild(msgDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+    return msgDiv;
+  }
+</script>
+</body>
+</html>
