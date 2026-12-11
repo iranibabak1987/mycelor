@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI App Builder | MYCELOR Tools</title>
+<link rel="icon" type="image/png" href="icon-512.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #f7faf7; --card-bg: #ffffff; --text: #17251e; --muted: #64736a; --green: #286b4c; --green-light: #edf6ef; --border: #e2ebe4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; line-height: 1.8; height: 100vh; display: flex; flex-direction: column; }
+  a { color: inherit; text-decoration: none; }
+  
+  .top-bar { padding: 15px 20px; background: var(--card-bg); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .back-btn { display: inline-flex; padding: 8px 15px; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; font-size: 14px; color: var(--muted); }
+  h1 { font-size: 18px; margin: 0; color: var(--green); font-weight: 800; }
+
+  .builder-container { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 1200px; margin: 0 auto; width: 95%; padding: 20px 0; overflow: hidden; }
+  
+  /* پنل چپ: دستورات */
+  .prompt-panel { display: flex; flex-direction: column; background: var(--card-bg); border: 1px solid var(--border); border-radius: 15px; padding: 20px; }
+  .prompt-panel h2 { font-size: 16px; margin-top: 0; }
+  .prompt-panel textarea { flex: 1; width: 100%; padding: 15px; border: 1px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 14px; resize: none; outline: none; margin-bottom: 15px; }
+  .prompt-panel textarea:focus { border-color: var(--green); }
+  
+  .btn-generate { padding: 15px; background: var(--green); color: white; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.3s; }
+  .btn-generate:hover { background: #1e5239; }
+  .btn-generate:disabled { background: #a0aab2; cursor: not-allowed; }
+
+  /* پنل راست: پیش‌نمایش کد */
+  .preview-panel { display: flex; flex-direction: column; background: #1e1e1e; border: 1px solid var(--border); border-radius: 15px; overflow: hidden; }
+  .preview-header { padding: 10px 15px; background: #2d2d2d; color: #ccc; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .btn-download { padding: 6px 12px; background: var(--green); color: white; border: none; border-radius: 5px; font-size: 12px; cursor: pointer; }
+  
+  .code-area { flex: 1; width: 100%; padding: 15px; background: #1e1e1e; color: #d4d4d4; font-family: monospace; font-size: 13px; border: none; resize: none; outline: none; overflow-y: auto; white-space: pre-wrap; }
+
+  @media(max-width: 800px) { .builder-container { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <a href="index.html" class="back-btn">&larr; Back to Home</a>
+  <h1>AI App Builder</h1>
+</div>
+
+<div class="builder-container">
+  <!-- پنل توضیحات -->
+  <div class="prompt-panel">
+    <h2>Describe the app you want to build:</h2>
+    <textarea id="promptInput" placeholder="Example: Build a simple calculator with HTML, CSS, and JavaScript..."></textarea>
+    <button class="btn-generate" id="generateBtn" onclick="generateCode()">Generate Code</button>
+    <p style="font-size: 12px; color: var(--muted); margin-top: 10px; text-align: center;">Powered by MYCELOR AI</p>
+  </div>
+
+  <!-- پنل کد -->
+  <div class="preview-panel">
+    <div class="preview-header">
+      <span>Generated Code (HTML)</span>
+      <button class="btn-download" id="downloadBtn" onclick="downloadCode()" style="display:none;">Download .html</button>
+    </div>
+    <textarea class="code-area" id="codeOutput" readonly placeholder="Your code will appear here..."></textarea>
+  </div>
+</div>
+
+<script>
+  const promptInput = document.getElementById('promptInput');
+  const generateBtn = document.getElementById('generateBtn');
+  const codeOutput = document.getElementById('codeOutput');
+  const downloadBtn = document.getElementById('downloadBtn');
+
+  async function generateCode() {
+    const prompt = promptInput.value.trim();
+    if (!prompt) {
+      alert('Please describe the app you want to build.');
+      return;
+    }
+
+    generateBtn.disabled = true;
+    generateBtn.textContent = 'Generating... (Please wait)';
+    codeOutput.value = 'Generating code, please wait...';
+
+    // پرامپت مهندسی شده برای تولید کد
+    const systemPrompt = `You are an expert web developer. Write a complete, single-file HTML application based on the user's request. Include all CSS and JavaScript inside the HTML file. Do not include any explanations, only output the raw code starting with <!DOCTYPE html>. User Request: ${prompt}`;
+
+    try {
+      // استفاده از Pollinations (رایگان و بدون کلید)
+      const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(systemPrompt)}`);
+      let aiText = await response.text();
+      
+      // پاکسازی کد از بلاک‌های مارک‌داون احتمالی
+      aiText = aiText.replace(/```html/g, '').replace(/```/g, '').trim();
+
+      codeOutput.value = aiText;
+      downloadBtn.style.display = 'block';
+
+    } catch (error) {
+      codeOutput.value = 'Error generating code. Please try again.';
+    } finally {
+      generateBtn.disabled = false;
+      generateBtn.textContent = 'Generate Code';
+    }
+  }
+
+  function downloadCode() {
+    const code = codeOutput.value;
+    if (!code) return;
+
+    const blob = new Blob([code], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'my-app.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+</script>
+</body>
+</html>
