@@ -34,7 +34,7 @@
 
   /* بلاک کد */
   .code-block { background: #1e1e1e; color: #d4d4d4; padding: 15px; border-radius: 12px; font-family: monospace; font-size: 13px; overflow-x: auto; margin-top: 10px; direction: ltr; text-align: left; position: relative; }
-  .code-actions { display: flex; gap: 5px; margin-top: 10px; }
+  .code-actions { display: flex; gap: 5px; margin-top: 10px; flex-wrap: wrap; }
   .code-btn { background: var(--green); color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: bold; }
   .code-btn.download { background: #333; }
 
@@ -67,6 +67,7 @@
   .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
   .project-item { padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; }
   .project-item:hover { background: var(--green-light); border-color: var(--green); }
+  .btn-close-modal { width: 100%; padding: 10px; margin-top: 15px; background: var(--muted); color: white; border: none; border-radius: 7px; cursor: pointer; font-weight: bold; }
 
   @media(max-width: 600px) { .message { max-width: 90%; } .input-wrapper { padding: 10px; } }
 </style>
@@ -103,7 +104,7 @@
     </div>
     <div class="upload-option" onclick="document.getElementById('docInput').click()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-      Upload Document (TXT/MD)
+      Upload Document
     </div>
     <div class="upload-option" onclick="generateImage()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
@@ -133,13 +134,14 @@
 </div>
 
 <!-- مودال پروژه‌ها -->
-<div class="modal" id="projectsModal">
+<div class="modal" id="projectsModal" onclick="closeModalOnBackground(event)">
   <div class="modal-content">
     <div class="modal-header">
       <h3 style="margin:0;">Your Saved Projects</h3>
-      <button onclick="closeProjectsModal()" style="background:none; border:none; font-size:20px; cursor:pointer;">&times;</button>
+      <button onclick="closeProjectsModal()" style="background:none; border:none; font-size:24px; cursor:pointer;">&times;</button>
     </div>
     <div id="projectsList"></div>
+    <button class="btn-close-modal" onclick="closeProjectsModal()">Close & Return to Chat</button>
   </div>
 </div>
 
@@ -148,6 +150,7 @@
   const userInput = document.getElementById('userInput');
   const sendBtn = document.getElementById('sendBtn');
   const uploadMenu = document.getElementById('uploadMenu');
+  const projectsModal = document.getElementById('projectsModal');
 
   const systemMessage = { 
     role: "system", 
@@ -244,7 +247,6 @@
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
   }
 
-  // آپلود عکس
   function handleImageUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -253,7 +255,6 @@
     setTimeout(() => addAiMessage("I have received your image. It looks great! What would you like to change?"), 1000);
   }
 
-  // آپلود سند
   function handleDocUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -264,7 +265,6 @@
       const text = e.target.result;
       addUserMessage(`[Uploaded Document: ${file.name}]`);
       
-      // ارسال متن سند به هوش مصنوعی
       const prompt = `I have uploaded a document named "${file.name}". Here is the text content:\n\n${text}\n\nPlease summarize it or tell me what you can do with it.`;
       sendMessageToAI(prompt);
     };
@@ -405,7 +405,7 @@
         div.className = 'project-item';
         div.innerHTML = `<strong>${proj.name}</strong><br><small>${proj.date}</small>`;
         div.onclick = () => {
-          document.getElementById('projectsModal').classList.remove('active');
+          projectsModal.classList.remove('active');
           addUserMessage(`[Opened Project: ${proj.name}]`);
           renderCodeInDOM("Here is the code from your saved project:", proj.code);
           uiMessages.push({ id: Date.now().toString(), text: "Here is the code from your saved project:", code: proj.code, type: 'ai', isCode: true });
@@ -414,11 +414,18 @@
         list.appendChild(div);
       });
     }
-    document.getElementById('projectsModal').classList.add('active');
+    projectsModal.classList.add('active');
   }
 
   function closeProjectsModal() {
-    document.getElementById('projectsModal').classList.remove('active');
+    projectsModal.classList.remove('active');
+  }
+
+  // بستن مودال با کلیک روی پس‌زمینه تیره
+  function closeModalOnBackground(event) {
+    if (event.target === projectsModal) {
+      closeProjectsModal();
+    }
   }
 
   document.addEventListener('click', function(event) {
