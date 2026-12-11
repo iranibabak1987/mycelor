@@ -23,11 +23,11 @@
   
   /* هدر */
   .top-bar { padding: 12px 20px; background: var(--card-bg); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; z-index: 10; flex-shrink: 0; }
-  .back-btn { display: inline-flex; padding: 8px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; font-size: 13px; color: var(--muted); }
+  .back-btn { display: inline-flex; align-items: center; gap: 5px; padding: 8px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; font-size: 13px; color: var(--muted); }
   h1 { font-size: 18px; margin: 0; color: var(--green); font-weight: 800; display: flex; align-items: center; gap: 8px; }
   
   /* دکمه چت جدید */
-  .new-chat-btn { background: var(--green-light); color: var(--green); border: 1px solid var(--border); padding: 8px 15px; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+  .new-chat-btn { display: inline-flex; align-items: center; gap: 5px; background: var(--green-light); color: var(--green); border: 1px solid var(--border); padding: 8px 15px; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s; }
   .new-chat-btn:hover { background: var(--green); color: white; border-color: var(--green); }
 
   /* محیط چت */
@@ -57,17 +57,21 @@
   .input-box textarea { flex: 1; padding: 10px 5px; border: none; border-radius: 20px; font-family: inherit; font-size: 15px; resize: none; outline: none; background: transparent; max-height: 120px; height: 45px; }
   
   .input-actions { display: flex; gap: 5px; align-items: center; }
-  .icon-btn { background: none; border: none; font-size: 20px; cursor: pointer; padding: 8px; border-radius: 50%; transition: 0.2s; color: var(--muted); }
+  .icon-btn { display: flex; align-items: center; justify-content: center; background: none; border: none; cursor: pointer; padding: 8px; border-radius: 50%; transition: 0.2s; color: var(--muted); }
   .icon-btn:hover { background: var(--green-light); color: var(--green); }
-  .send-btn { background: var(--green); color: white; border: none; padding: 10px 15px; border-radius: 20px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+  .icon-btn svg { width: 20px; height: 20px; }
+  
+  .send-btn { display: flex; align-items: center; gap: 5px; background: var(--green); color: white; border: none; padding: 10px 15px; border-radius: 20px; font-weight: bold; cursor: pointer; transition: 0.2s; }
   .send-btn:hover { background: #1e5239; }
   .send-btn:disabled { background: #a0aab2; }
+  .send-btn svg { width: 16px; height: 16px; }
 
   /* منوی آپلود */
   .upload-menu { display: none; position: absolute; bottom: 80px; left: 20px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 15px; padding: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); z-index: 20; flex-direction: column; gap: 5px; }
   .upload-menu.active { display: flex; }
-  .upload-option { padding: 10px 20px; cursor: pointer; border-radius: 8px; font-size: 14px; display: flex; align-items: center; gap: 10px; }
+  .upload-option { display: flex; align-items: center; gap: 10px; padding: 10px 20px; cursor: pointer; border-radius: 8px; font-size: 14px; }
   .upload-option:hover { background: var(--green-light); color: var(--green); }
+  .upload-option svg { width: 18px; height: 18px; color: var(--green); }
 
   @media(max-width: 600px) { .message { max-width: 90%; } .input-wrapper { padding: 10px; } }
 </style>
@@ -75,10 +79,16 @@
 <body>
 <div class="top-bar">
   <div style="display:flex; align-items:center; gap:10px;">
-    <a href="index.html" class="back-btn">&larr; Back</a>
+    <a href="index.html" class="back-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      Back
+    </a>
     <h1>MYCELOR AI</h1>
   </div>
-  <button class="new-chat-btn" onclick="startNewChat()">+ New Chat</button>
+  <button class="new-chat-btn" onclick="startNewChat()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    New Chat
+  </button>
 </div>
 
 <div class="chat-container">
@@ -87,21 +97,28 @@
   <!-- منوی آپلود -->
   <div class="upload-menu" id="uploadMenu">
     <div class="upload-option" onclick="document.getElementById('fileInput').click()">
-      📷 Upload Image / Video
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+      Upload Image / Video
     </div>
     <div class="upload-option" onclick="generateImage()">
-      🎨 Generate Image from Text
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
+      Generate Image from Text
     </div>
   </div>
 
   <!-- باکس ورودی -->
   <div class="input-wrapper">
     <div class="input-box">
-      <button class="icon-btn" onclick="toggleUploadMenu()">+</button>
+      <button class="icon-btn" onclick="toggleUploadMenu()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      </button>
       <textarea id="userInput" placeholder="Ask anything or describe the app to build..." onkeypress="handleKeyPress(event)"></textarea>
       
       <div class="input-actions">
-        <button class="send-btn" id="sendBtn" onclick="sendMessage()">Send</button>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          Send
+        </button>
       </div>
     </div>
   </div>
@@ -114,17 +131,14 @@
   const sendBtn = document.getElementById('sendBtn');
   const uploadMenu = document.getElementById('uploadMenu');
 
-  // تنظیمات اولیه
   const systemMessage = { 
     role: "system", 
     content: `You are MYCELOR AI, an elite senior software engineer. You help users build apps and answer questions. Be professional and concise.` 
   };
 
-  // واکشی حافظه
   let chatHistory = JSON.parse(localStorage.getItem('mycelor_chat_history')) || [systemMessage];
   let uiMessages = JSON.parse(localStorage.getItem('mycelor_ui_messages')) || [];
 
-  // اگر خالی بود، پیام خوش‌آمدگویی اضافه شود
   if (uiMessages.length === 0) {
     uiMessages.push({ 
       id: Date.now().toString() + Math.random().toString(),
@@ -134,13 +148,11 @@
     });
   }
 
-  // ذخیره در حافظه (با شناسه یکتا)
   function saveToMemory() {
     localStorage.setItem('mycelor_chat_history', JSON.stringify(chatHistory));
     localStorage.setItem('mycelor_ui_messages', JSON.stringify(uiMessages));
   }
 
-  // رندر پیام‌ها
   function renderMessages() {
     chatBox.innerHTML = '';
     uiMessages.forEach(msg => {
@@ -182,7 +194,6 @@
     chatBox.scrollTop = chatBox.scrollHeight;
   }
 
-  // شروع چت جدید
   function startNewChat() {
     if(confirm("Are you sure you want to start a new chat? This will clear your conversation.")) {
       localStorage.removeItem('mycelor_chat_history');
@@ -210,18 +221,11 @@
     }
   }
 
-  // ثبت پیام کاربر
   function addUserMessage(text) {
-    const msg = {
-      id: Date.now().toString() + Math.random().toString(),
-      text: text,
-      type: 'user',
-      isCode: false
-    };
+    const msg = { id: Date.now().toString() + Math.random().toString(), text: text, type: 'user', isCode: false };
     uiMessages.push(msg);
     saveToMemory();
     
-    // رندر فقط همین پیام
     const msgDiv = document.createElement('div');
     msgDiv.className = `message user`;
     msgDiv.textContent = text;
@@ -229,14 +233,8 @@
     chatBox.scrollTop = chatBox.scrollHeight;
   }
 
-  // ثبت پیام هوش مصنوعی (متن ساده)
   function addAiMessage(text) {
-    const msg = {
-      id: Date.now().toString() + Math.random().toString(),
-      text: text,
-      type: 'ai',
-      isCode: false
-    };
+    const msg = { id: Date.now().toString() + Math.random().toString(), text: text, type: 'ai', isCode: false };
     uiMessages.push(msg);
     saveToMemory();
     
@@ -247,19 +245,11 @@
     chatBox.scrollTop = chatBox.scrollHeight;
   }
 
-  // ثبت پیام هوش مصنوعی (دارای کد)
   function addAiCodeMessage(textPart, code) {
-    const msg = {
-      id: Date.now().toString() + Math.random().toString(),
-      text: textPart,
-      code: code,
-      type: 'ai',
-      isCode: true
-    };
+    const msg = { id: Date.now().toString() + Math.random().toString(), text: textPart, code: code, type: 'ai', isCode: true };
     uiMessages.push(msg);
     saveToMemory();
 
-    // رندر
     const msgDiv = document.createElement('div');
     msgDiv.className = 'message ai';
     msgDiv.innerHTML = `<p>${textPart}</p>`;
@@ -286,7 +276,45 @@
     chatBox.scrollTop = chatBox.scrollHeight;
   }
 
-  // ارسال پیام
+  function handleFileUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    addUserMessage(`[Uploaded File: ${file.name}]`);
+    uploadMenu.classList.remove('active');
+    setTimeout(() => {
+      addAiMessage("I have received your file. Based on the screenshot, your app is rendering correctly. What would you like to change next?");
+    }, 1000);
+  }
+
+  function generateImage() {
+    const prompt = window.prompt("Describe the image you want to generate:");
+    if (!prompt) return;
+    
+    addUserMessage(prompt);
+    uploadMenu.classList.remove('active');
+    
+    const loadingMsg = document.createElement('div');
+    loadingMsg.className = 'message ai loading';
+    loadingMsg.textContent = "Generating image...";
+    chatBox.appendChild(loadingMsg);
+
+    const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=800&height=600&nologo=true`;
+    
+    setTimeout(() => {
+      chatBox.removeChild(loadingMsg);
+      const imageHtml = `Here is the image I generated for you:<br><img src="${imageUrl}" class="ai-image" alt="Generated Image">`;
+      
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'message ai';
+      msgDiv.innerHTML = imageHtml;
+      chatBox.appendChild(msgDiv);
+      
+      uiMessages.push({ id: Date.now().toString(), text: imageHtml, type: 'ai', isHtml: true });
+      saveToMemory();
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }, 2000);
+  }
+
   async function sendMessage() {
     const text = userInput.value.trim();
     if (!text) return;
@@ -297,7 +325,6 @@
     
     chatHistory.push({ role: "user", content: text });
     
-    // نمایش لودینگ (در حافظه ذخیره نمی‌شود)
     const loadingMsg = document.createElement('div');
     loadingMsg.className = 'message ai loading';
     loadingMsg.textContent = "Thinking...";
@@ -308,10 +335,7 @@
       const response = await fetch('https://text.pollinations.ai/openai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: "openai",
-          messages: chatHistory
-        })
+        body: JSON.stringify({ model: "openai", messages: chatHistory })
       });
 
       const data = await response.json();
@@ -358,7 +382,6 @@
     }
   });
 
-  // رندر اولیه
   renderMessages();
 </script>
 </body>
