@@ -16,15 +16,10 @@
   .back-btn { display: inline-flex; padding: 8px 15px; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; font-size: 14px; color: var(--muted); }
   h1 { font-size: 18px; margin: 0; color: var(--green); font-weight: 800; }
 
-  /* بخش تنظیمات اولیه کلید */
-  .setup-box { background: var(--green-light); border: 1px solid var(--border); padding: 15px; margin: 15px 20px; border-radius: 10px; display: none; }
-  .setup-box input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 7px; margin-top: 5px; font-family: inherit; }
-  .setup-box button { margin-top: 10px; padding: 10px 20px; background: var(--green); color: white; border: none; border-radius: 7px; cursor: pointer; font-weight: bold; }
-
   .chat-container { flex: 1; display: flex; flex-direction: column; max-width: 800px; margin: 0 auto; width: 100%; padding: 20px; overflow: hidden; }
   .chat-box { flex: 1; overflow-y: auto; padding: 20px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 15px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 15px; }
   
-  .message { max-width: 80%; padding: 12px 18px; border-radius: 15px; font-size: 15px; line-height: 1.6; }
+  .message { max-width: 80%; padding: 12px 18px; border-radius: 15px; font-size: 15px; line-height: 1.6; white-space: pre-wrap; }
   .message.user { background: var(--green); color: white; align-self: flex-end; border-bottom-right-radius: 3px; }
   .message.ai { background: var(--green-light); color: var(--text); align-self: flex-start; border-bottom-left-radius: 3px; border: 1px solid var(--border); }
   .message.loading { background: var(--soft); color: var(--muted); font-style: italic; }
@@ -45,17 +40,9 @@
   <h1>MYCELOR AI</h1>
 </div>
 
-<!-- کادر تنظیم کلید API -->
-<div class="setup-box" id="setupBox">
-  <strong>⚠️ API Key Required</strong><br>
-  <span style="font-size: 12px;">Please enter your Hugging Face API Key to enable the AI.</span>
-  <input type="password" id="apiKeyInput" placeholder="hf_...">
-  <button onclick="saveApiKey()">Save Key</button>
-</div>
-
 <div class="chat-container">
   <div class="chat-box" id="chatBox">
-    <div class="message ai">Hello! I am MYCELOR AI. I am ready to help you. What's on your mind?</div>
+    <div class="message ai">Hello! I am MYCELOR AI. I am ready to help you with anything you need. What's on your mind?</div>
   </div>
   
   <div class="input-area">
@@ -65,45 +52,15 @@
 </div>
 
 <script>
-  // آدرس API
-  const API_URL = "https://api-inference.huggingface.co/models/HuggingFaceH4/zephyr-7b-beta";
-  
   const chatBox = document.getElementById('chatBox');
   const userInput = document.getElementById('userInput');
   const sendBtn = document.getElementById('sendBtn');
-  const setupBox = document.getElementById('setupBox');
-  const apiKeyInput = document.getElementById('apiKeyInput');
-
-  // بررسی اینکه آیا کلید قبلا ذخیره شده است یا نه
-  let HF_API_KEY = localStorage.getItem('mycelor_hf_key');
-
-  if (!HF_API_KEY) {
-    setupBox.style.display = 'block'; // نمایش کادر درخواست کلید
-  }
-
-  function saveApiKey() {
-    const key = apiKeyInput.value.trim();
-    if (key.startsWith('hf_')) {
-      localStorage.setItem('mycelor_hf_key', key);
-      HF_API_KEY = key;
-      setupBox.style.display = 'none';
-      alert('API Key saved successfully in your browser!');
-    } else {
-      alert('Invalid key. It should start with "hf_".');
-    }
-  }
 
   function handleKeyPress(e) {
     if (e.key === 'Enter') sendMessage();
   }
 
   async function sendMessage() {
-    if (!HF_API_KEY) {
-      alert('Please enter your API Key first.');
-      setupBox.style.display = 'block';
-      return;
-    }
-
     const text = userInput.value.trim();
     if (!text) return;
 
@@ -114,34 +71,20 @@
 
     const loadingMsg = addMessage("Thinking...", 'ai loading');
 
-    const prompt = `<|system|>\nYou are MYCELOR AI, a helpful assistant. Be friendly and concise.</s>\n<|user|>\n${text}</s>\n<|assistant|>\n`;
-
     try {
-      const response = await fetch(API_URL, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${HF_API_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          inputs: prompt,
-          parameters: { max_new_tokens: 250, temperature: 0.7, return_full_text: false }
-        })
-      });
-
-      const data = await response.json();
+      // استفاده از Pollinations.ai - بدون نیاز به کلید API
+      const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(text)}`);
+      
+      if (!response.ok) throw new Error("Network response was not ok");
+      
+      const aiText = await response.text();
+      
       chatBox.removeChild(loadingMsg);
-
-      if (Array.isArray(data) && data.length > 0) {
-        addMessage(data[0].generated_text, 'ai');
-      } else if (data.error) {
-        addMessage("Error: " + data.error, 'ai');
-      } else {
-        addMessage("Sorry, I couldn't process that.", 'ai');
-      }
+      addMessage(aiText, 'ai');
+      
     } catch (error) {
       chatBox.removeChild(loadingMsg);
-      addMessage("Network error. Please try again.", 'ai');
+      addMessage("Sorry, I couldn't connect to the AI server. Please try again in a moment.", 'ai');
     } finally {
       sendBtn.disabled = false;
       userInput.disabled = false;
