@@ -1,408 +1,340 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>MYCELOR - One Network. Many Possibilities.</title>
+    <title>MYCELOR AI - Custom Modal</title>
     <style>
         /* ==================== تنظیمات کلی ==================== */
         * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
         body {
-            background-color: #f2f6f3; /* رنگ پس‌زمینه سبز/کرم بسیار روشن */
-            color: #333;
-            line-height: 1.6;
-            overflow-x: hidden; /* جلوگیری از اسکرول افقی */
+            background-color: #1e1e1e; /* رنگ پس‌زمینه شبیه به تصویر */
+            color: #ffffff;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
         }
 
-        /* ==================== استایل هدر (ردیفی) ==================== */
-        .site-header {
+        /* ==================== هدر بالای صفحه ==================== */
+        .app-header {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            padding: 16px 24px;
-            background-color: #fdfbf7;
-            border-bottom: 1px solid #e0e0e0;
-            position: relative;
-            z-index: 100;
+            padding: 16px;
+            gap: 12px;
+            border-bottom: 1px solid #333;
         }
 
-        .header-logo img {
-            height: 40px;
-            width: auto;
-            object-fit: contain;
-        }
-
-        /* منوی دسکتاپ */
-        .desktop-nav {
-            display: flex;
-            align-items: center;
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 24px;
-            list-style: none;
-        }
-
-        .nav-links li a {
-            text-decoration: none;
-            color: #333;
-            font-size: 15px;
-            font-weight: 500;
-            transition: color 0.2s;
-        }
-
-        .nav-links li a:hover {
-            color: #2e6b4e;
-        }
-
-        .dropdown {
+        .back-btn {
+            background: none;
+            border: none;
+            color: #a0a0a0;
+            font-size: 16px;
+            cursor: pointer;
             display: flex;
             align-items: center;
             gap: 4px;
-            cursor: pointer;
         }
 
-        .dropdown span {
+        .app-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        /* ==================== محتوای اصلی ==================== */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            gap: 20px;
+        }
+
+        .welcome-box {
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 20px;
+            background-color: #252525;
             font-size: 15px;
-            font-weight: 700;
-            color: #2e6b4e; /* رنگ سبز تیره */
-        }
-
-        .dropdown svg {
-            fill: #2e6b4e;
-            width: 14px;
-            height: 14px;
-        }
-
-        /* آیکون کره زمین */
-        .global-icon {
-            display: flex;
-            align-items: center;
-            cursor: pointer;
-            color: #2e6b4e;
-            margin-left: 20px;
-        }
-
-        .global-icon svg {
-            width: 24px;
-            height: 24px;
-            stroke-width: 1.5;
-        }
-
-        .header-right-actions {
-            display: flex;
-            align-items: center;
-        }
-
-        /* دکمه همبرگری (موبایل) */
-        .mobile-menu-btn {
-            display: none;
-            background: none;
-            border: none;
-            cursor: pointer;
-            color: #333;
-        }
-
-        .mobile-menu-btn svg {
-            width: 28px;
-            height: 28px;
-        }
-
-        /* ==================== ریسپانسیو هدر (موبایل) ==================== */
-        @media (max-width: 900px) {
-            .desktop-nav {
-                display: none;
-            }
-
-            .mobile-menu-btn {
-                display: block;
-            }
-
-            .global-icon {
-                margin-left: 0;
-                margin-right: 16px;
-            }
-
-            .mobile-nav-menu {
-                display: none;
-                position: absolute;
-                top: 100%;
-                left: 0;
-                width: 100%;
-                background-color: #fff;
-                border-bottom: 1px solid #ddd;
-                flex-direction: column;
-                padding: 16px;
-                box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-            }
-
-            .mobile-nav-menu.active {
-                display: flex;
-            }
-
-            .mobile-nav-menu a {
-                padding: 12px 0;
-                text-decoration: none;
-                color: #333;
-                font-size: 16px;
-                border-bottom: 1px solid #eee;
-            }
-            .mobile-nav-menu a:last-child {
-                border-bottom: none;
-                color: #2e6b4e;
-                font-weight: bold;
-            }
-        }
-
-        /* ==================== محتوای اصلی (Hero Section) ==================== */
-        .hero-section {
-            padding: 40px 24px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        /* تیتر کوچک بالای متن اصلی */
-        .pre-title {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            color: #2e6b4e;
-            text-transform: uppercase;
-            margin-bottom: 24px;
-        }
-
-        .pre-title::before {
-            content: "";
-            display: block;
-            width: 30px;
-            height: 2px;
-            background-color: #2e6b4e;
-        }
-
-        /* عنوان اصلی بزرگ */
-        .main-title {
-            font-size: 64px;
-            line-height: 1.05;
-            font-weight: 800;
-            color: #1a1a1a;
-            margin-bottom: 24px;
-            letter-spacing: -1px;
-        }
-
-        .main-title span {
-            color: #2e6b4e; /* بخش سبز رنگ تیتر */
-        }
-
-        /* متن توضیحات */
-        .hero-description {
-            font-size: 20px;
-            color: #555;
-            max-width: 700px;
-            margin-bottom: 40px;
+            color: #d0d0d0;
             line-height: 1.5;
         }
 
-        /* دکمه‌ها */
-        .hero-buttons {
+        /* ==================== نوار پایین (Input) ==================== */
+        .bottom-bar {
+            padding: 16px;
+            background-color: #1e1e1e;
             display: flex;
-            gap: 16px;
-            margin-bottom: 60px;
-            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            border-top: 1px solid #333;
         }
 
-        .btn {
-            display: inline-flex;
+        .input-container {
+            flex: 1;
+            display: flex;
             align-items: center;
-            justify-content: center;
-            padding: 14px 28px;
-            font-size: 16px;
-            font-weight: 600;
-            border-radius: 8px;
-            text-decoration: none;
-            transition: all 0.2s;
+            background-color: #2c2c2c;
+            border-radius: 24px;
+            padding: 8px 16px;
+            gap: 8px;
+        }
+
+        .input-container input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .input-container input::placeholder {
+            color: #888;
+        }
+
+        .send-btn {
+            background-color: #1a3a2a; /* رنگ سبز تیره */
+            color: #8ab4f8;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: bold;
             cursor: pointer;
         }
 
-        .btn-primary {
-            background-color: #2e6b4e;
-            color: #fff;
-            border: 2px solid #2e6b4e;
-        }
-
-        .btn-primary:hover {
-            background-color: #23523b;
-            border-color: #23523b;
-        }
-
-        .btn-secondary {
-            background-color: transparent;
-            color: #2e6b4e;
-            border: 2px solid #e0e0e0;
-        }
-
-        .btn-secondary:hover {
-            border-color: #2e6b4e;
-        }
-
-        /* بخش تصویر انتهای صفحه */
-        .hero-image-container {
-            background-color: #e6ece8;
-            border-radius: 16px;
-            padding: 40px;
+        /* ==================== استایل مودال (پنجره پیغام) ==================== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6); /* پس‌زمینه تاریک */
+            backdrop-filter: blur(2px); /* افکت بلور */
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 300px;
-            width: 100%;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
         }
 
-        .hero-image-container svg {
-            width: 100%;
-            max-width: 400px;
-            height: auto;
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
         }
 
-        /* ریسپانسیو برای موبایل */
-        @media (max-width: 768px) {
-            .main-title {
-                font-size: 42px;
-            }
-            .hero-description {
-                font-size: 17px;
-            }
-            .hero-buttons {
-                flex-direction: column;
-                gap: 12px;
-            }
-            .btn {
-                width: 100%;
-            }
-            .hero-section {
-                padding: 30px 20px;
-            }
+        .custom-modal {
+            background-color: #3a3a3a; /* رنگ خاکستری مودال */
+            width: 85%;
+            max-width: 360px;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-overlay.active .custom-modal {
+            transform: scale(1);
+        }
+
+        /* آیکون داخل مودال */
+        .icon-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+        
+        .icon-container svg {
+            width: 40px;
+            height: 40px;
+            fill: #ff9800; /* رنگ نارنجی برای هشدار */
+        }
+
+        /* متن آدرس */
+        .modal-address {
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #ffffff;
+            word-break: break-all;
+            text-align: left; /* چون آدرس انگلیسی است */
+            direction: ltr; /* جهت متن برای آدرس */
+        }
+
+        .modal-subtitle {
+            font-size: 13px;
+            color: #b0b0b0;
+            margin-top: 2px;
+            text-align: left;
+            direction: ltr;
+        }
+
+        /* متن اصلی پیغام */
+        .modal-message {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #e0e0e0;
+            margin-top: 8px;
+            text-align: left;
+            direction: ltr;
+        }
+
+        /* دکمه‌ها */
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .modal-btn {
+            background: none;
+            border: none;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+        }
+
+        .modal-btn.cancel {
+            color: #a0a0a0;
+        }
+
+        .modal-btn.cancel:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .modal-btn.ok {
+            color: #8ab4f8; /* رنگ آبی روشن */
+        }
+
+        .modal-btn.ok:hover {
+            background-color: rgba(138, 180, 248, 0.1);
         }
     </style>
 </head>
 <body>
 
-    <!-- ==================== هدر سایت ==================== -->
-    <header class="site-header">
-        <!-- لوگو -->
-        <div class="header-logo">
-            <!-- لینک لوگوی خود را اینجا قرار دهید -->
-            <img src="https://via.placeholder.com/150x50/fdfbf7/2e6b4e?text=MYCELOR" alt="MYCELOR Logo">
-        </div>
-
-        <!-- منوی دسکتاپ -->
-        <nav class="desktop-nav">
-            <ul class="nav-links">
-                <li><a href="#">Home</a></li>
-                <li><a href="#">Products</a></li>
-                <li><a href="#">About</a></li>
-                <li><a href="#">Business</a></li>
-                <li><a href="#">Contact</a></li>
-                <li class="dropdown">
-                    <span>Free Tools</span>
-                    <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
-                </li>
-            </ul>
-        </nav>
-
-        <!-- آیکون‌ها و دکمه موبایل -->
-        <div class="header-right-actions">
-            <div class="global-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="2" y1="12" x2="22" y2="12"></line>
-                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                </svg>
-            </div>
-            
-            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="3" y1="12" x2="21" y2="12"></line>
-                    <line x1="3" y1="6" x2="21" y2="6"></line>
-                    <line x1="3" y1="18" x2="21" y2="18"></line>
-                </svg>
-            </button>
-        </div>
-
-        <!-- منوی موبایل -->
-        <div class="mobile-nav-menu" id="mobileMenu">
-            <a href="#">Home</a>
-            <a href="#">Products</a>
-            <a href="#">About</a>
-            <a href="#">Business</a>
-            <a href="#">Contact</a>
-            <a href="#">Free Tools ▼</a>
-        </div>
+    <!-- هدر بالای صفحه -->
+    <header class="app-header">
+        <button class="back-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            Back
+        </button>
+        <div class="app-title">MYCELOR AI</div>
     </header>
 
-    <!-- ==================== محتوای اصلی صفحه ==================== -->
-    <main class="hero-section">
+    <!-- محتوای اصلی -->
+    <main class="main-content">
+        <div class="welcome-box">
+            Welcome to MYCELOR AI. What are we building today?
+        </div>
         
-        <!-- متن بالای تیتر -->
-        <div class="pre-title">A Growing Digital Ecosystem</div>
-
-        <!-- تیتر اصلی -->
-        <h1 class="main-title">
-            One Network.<br>
-            <span>Many Possibilities.</span>
-        </h1>
-
-        <!-- توضیحات -->
-        <p class="hero-description">
-            MYCELOR is a growing network that introduces and connects independent digital products. Each project keeps its own identity while new connections create new possibilities.
-        </p>
-
-        <!-- دکمه‌ها -->
-        <div class="hero-buttons">
-            <a href="#" class="btn btn-primary">Explore products &rarr;</a>
-            <a href="#" class="btn btn-secondary">Discover MYCELOR</a>
-        </div>
-
-        <!-- تصویر پایین صفحه -->
-        <div class="hero-image-container">
-            <!-- در اینجا می‌توانید آدرس عکس خود را در تگ img قرار دهید -->
-            <!-- <img src="your-image-url.jpg" style="width:100%; border-radius:12px;" alt="Network"> -->
-            
-            <!-- طرح SVG پیش‌فرض به جای عکس -->
-            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-                <g fill="none" stroke="#2e6b4e" stroke-width="1.5">
-                    <circle cx="100" cy="100" r="40" fill="#2e6b4e" opacity="0.2"/>
-                    <path d="M100 60 L120 80 L140 70 L150 100 L130 120 L100 140 L70 120 L50 100 L60 70 L80 80 Z" stroke-width="2"/>
-                    <line x1="100" y1="60" x2="100" y2="20" />
-                    <line x1="140" y1="70" x2="170" y2="40" />
-                    <line x1="150" y1="100" x2="180" y2="100" />
-                    <line x1="130" y1="120" x2="160" y2="150" />
-                    <line x1="100" y1="140" x2="100" y2="180" />
-                    <line x1="70" y1="120" x2="40" y2="150" />
-                    <line x1="50" y1="100" x2="20" y2="100" />
-                    <line x1="60" y1="70" x2="30" y2="40" />
-                    <circle cx="100" cy="100" r="5" fill="#2e6b4e"/>
-                </g>
-            </svg>
-        </div>
-
+        <!-- دکمه تست برای باز کردن مودال -->
+        <button onclick="openModal()" style="margin-top: auto; padding: 12px; background-color: #333; color: #fff; border: 1px solid #555; border-radius: 8px; cursor: pointer;">
+            نمایش پیغام (کلیک کنید)
+        </button>
     </main>
 
-    <!-- ==================== اسکریپت منوی موبایل ==================== -->
+    <!-- نوار پایین -->
+    <footer class="bottom-bar">
+        <div class="input-container">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <input type="text" placeholder="Ask anything or describe the app to build...">
+        </div>
+        <button class="send-btn">Send</button>
+    </footer>
+
+    <!-- ==================== مودال سفارشی ==================== -->
+    <div class="modal-overlay" id="myModal">
+        <div class="custom-modal">
+            
+            <!-- آیکون هشدار -->
+            <div class="icon-container">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+            </div>
+
+            <!-- متن آدرس -->
+            <div class="modal-address">
+                mycelor.irani-babak1<br>
+                987-209.workers.dev
+            </div>
+            <div class="modal-subtitle">says</div>
+
+            <!-- متن پیغام -->
+            <div class="modal-message">
+                Start a new chat? This will clear current history.
+            </div>
+
+            <!-- دکمه‌ها -->
+            <div class="modal-actions">
+                <button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+                <button class="modal-btn ok" onclick="confirmAction()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== اسکریپت‌ها ==================== -->
     <script>
-        function toggleMobileMenu() {
-            const menu = document.getElementById('mobileMenu');
-            menu.classList.toggle('active');
+        const modal = document.getElementById('myModal');
+
+        // تابع باز کردن مودال
+        function openModal() {
+            modal.classList.add('active');
         }
+
+        // تابع بستن مودال
+        function closeModal() {
+            modal.classList.remove('active');
+        }
+
+        // تابع تایید (اکشن دکمه OK)
+        function confirmAction() {
+            // کدهای مربوط به پاک کردن تاریخچه و شروع چت جدید اینجا قرار می‌گیرد
+            console.log("History cleared! Starting new chat...");
+            
+            // بستن مودال بعد از تایید
+            closeModal();
+        }
+
+        // بستن مودال با کلیک روی پس‌زمینه (بیرون از جعبه)
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // بستن مودال با کلید Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('active')) {
+                closeModal();
+            }
+        });
     </script>
 </body>
 </html>
