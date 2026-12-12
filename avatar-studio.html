@@ -112,7 +112,7 @@
 
       <!-- تب ۲: تبدیل FBX به GLB -->
       <div id="section-fbx" class="control-group">
-        <div class="info-text">Convert your external FBX files (like Mixamo) to GLB format for web use.</div>
+        <div class="info-text">Convert your external FBX files (like Mixamo) to GLB format for web use. <strong>Max size: 30MB</strong></div>
         <label>FBX to GLB Converter</label>
         <div class="upload-box" onclick="document.getElementById('fbxInput').click()">
           <input type="file" id="fbxInput" accept=".fbx" onchange="convertFBX(event)">
@@ -172,6 +172,22 @@
   let convertedBlobURL = null;
   const modelLoader = new GLTFLoader();
 
+  // تابع کمکی برای پاکسازی کامل مدل از حافظه
+  function disposeObject(obj) {
+    if (!obj) return;
+    obj.traverse((child) => {
+      if (child.isMesh) {
+        child.geometry.dispose();
+        if (Array.isArray(child.material)) {
+          child.material.forEach(m => m.dispose());
+        } else if (child.material) {
+          child.material.dispose();
+        }
+      }
+    });
+    scene.remove(obj);
+  }
+
   window.switchTab = function(tabName, btn) {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
@@ -182,7 +198,9 @@
       if(currentFileName) loadModel(currentFileName, null);
     } else if (tabName === 'fbx') {
       document.getElementById('section-fbx').classList.add('active-section');
-      if(currentObject) scene.remove(currentObject);
+      // پاکسازی کامل مدل فعلی هنگام رفتن به تب FBX
+      disposeObject(currentObject);
+      currentObject = null;
     }
   }
 
@@ -196,7 +214,11 @@
     loaderDiv.textContent = 'Loading...';
     loaderDiv.style.color = 'var(--green)';
 
-    if (currentObject) scene.remove(currentObject);
+    // پاکسازی کامل مدل قبلی قبل از لود مدل جدید (حل مشکل روی هم افتادن)
+    if (currentObject) {
+      disposeObject(currentObject);
+      currentObject = null;
+    }
 
     modelLoader.load(fileName, function (gltf) {
       currentObject = gltf.scene;
@@ -222,6 +244,18 @@
   window.convertFBX = function(event) {
     const file = event.target.files[0];
     if (!file) return;
+
+    // --- محدودیت حجم ۳۰ مگابایت برای FBX ---
+    const MAX_SIZE = 30 * 1024 * 1024; // 30MB
+    if (file.size > MAX_SIZE) {
+      document.getElementById('fbx-status').style.display = 'block';
+      document.getElementById('fbx-status').style.color = 'red';
+      document.getElementById('fbx-status').textContent = `File is too large (${(file.size/1024/1024).toFixed(1)}MB). Max allowed: 30MB.`;
+      event.target.value = '';
+      return;
+    }
+    // ----------------------------------------
+
     document.getElementById('fbx-loader').style.display = 'block';
     document.getElementById('fbx-status').style.display = 'none';
     document.getElementById('download-fbx-btn').style.display = 'none';
