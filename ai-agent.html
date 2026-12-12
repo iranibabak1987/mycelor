@@ -156,8 +156,9 @@
 
   // تنظیمات Kilo Gateway
   const KILO_ENDPOINT = "https://api.kilocode.ai/v1/chat/completions";
-  // استفاده از یک واسطه برای دور زدن CORS در مرورگر
-  const CORS_PROXY = "https://corsproxy.io/?";
+  
+  // استفاده از واسطه جدید cors.lol برای دور زدن CORS
+  const CORS_PROXY = "https://api.cors.lol/?url=";
   const AI_API_URL = CORS_PROXY + encodeURIComponent(KILO_ENDPOINT);
 
   const systemMessage = { 
@@ -356,7 +357,6 @@
     chatBox.scrollTop = chatBox.scrollHeight;
 
     try {
-      // درخواست به Kilo Gateway از طریق واسطه
       const response = await fetch(AI_API_URL, {
         method: 'POST',
         headers: { 
