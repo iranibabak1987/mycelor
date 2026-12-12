@@ -171,5 +171,697 @@
     overflow-x: auto;
     max-height: 420px;
   }
-  
-... 
+  .message code { font-family: inherit; }
+
+  .input-wrapper {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px 16px 18px;
+    background: linear-gradient(to top, var(--bg) 70%, transparent);
+  }
+  .input-box {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 8px 10px 8px 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+  }
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: var(--green-light);
+    color: var(--green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover { background: var(--green); color: white; }
+  #userInput {
+    flex: 1;
+    border: none;
+    outline: none;
+    resize: none;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.45;
+    max-height: 140px;
+    padding: 8px 4px;
+    background: transparent;
+    color: var(--text);
+  }
+  #sendBtn {
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 10px 18px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  #sendBtn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .upload-menu {
+    display: none;
+    position: absolute;
+    bottom: 78px;
+    left: 28px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    overflow: hidden;
+    z-index: 20;
+    min-width: 230px;
+  }
+  .upload-menu.active { display: block; }
+  .upload-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+  }
+  .upload-option:last-child { border-bottom: none; }
+  .upload-option:hover { background: var(--green-light); color: var(--green); }
+  .upload-option svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 30, 22, 0.45);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 16px;
+    width: min(480px, 100%);
+    max-height: 80vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+  }
+  .modal-header {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 800;
+    color: var(--green);
+  }
+  .modal-body {
+    padding: 12px;
+    overflow-y: auto;
+  }
+  .project-item {
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .project-item:hover { background: var(--green-light); border-color: var(--green); }
+  .close-modal {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--muted);
+  }
+
+  .status-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-left: 8px;
+  }
+  .status-pill.ok { color: var(--green); }
+  .status-pill.err { color: #b42318; }
+
+  @media (max-width: 600px) {
+    .message { max-width: 94%; }
+    .action-btn span { display: none; }
+    h1 { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div style="display:flex; align-items:center; gap:10px;">
+    <a href="index.html" class="back-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      Back
+    </a>
+    <h1>MYCELOR AI <span class="status-pill" id="statusPill">ready</span></h1>
+  </div>
+  <div class="header-actions">
+    <button class="action-btn" onclick="openProjectsModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+      <span>Projects</span>
+    </button>
+    <button class="action-btn" onclick="startNewChat()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      <span>New Chat</span>
+    </button>
+  </div>
+</div>
+
+<div class="chat-container">
+  <div class="chat-box" id="chatBox"></div>
+
+  <div class="upload-menu" id="uploadMenu">
+    <div class="upload-option" onclick="document.getElementById('imageInput').click()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+      Upload Image
+    </div>
+    <div class="upload-option" onclick="document.getElementById('docInput').click()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+      Upload Code / Text
+    </div>
+    <div class="upload-option" onclick="promptGenerateImage()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg>
+      Generate Image
+    </div>
+  </div>
+
+  <div class="input-wrapper">
+    <div class="input-box">
+      <button class="icon-btn" id="plusBtn" title="More" onclick="toggleUploadMenu()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      </button>
+      <textarea id="userInput" rows="1" placeholder="Ask anything, describe an app, or request an image..." onkeydown="handleKeyPress(event)"></textarea>
+      <button id="sendBtn" onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="imageInput" accept="image/*" style="display:none" onchange="handleImageUpload(event)">
+<input type="file" id="docInput" accept=".txt,.js,.html,.css,.json,.md,.py,.ts,.jsx,.tsx,.csv" style="display:none" onchange="handleDocUpload(event)">
+
+<div class="modal-overlay" id="projectsModal" onclick="closeModalOnBackground(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span>Saved Projects</span>
+      <button class="close-modal" onclick="closeProjectsModal()">&times;</button>
+    </div>
+    <div class="modal-body" id="projectsList"></div>
+  </div>
+</div>
+
+<script>
+  // ========== CONFIG ==========
+  // Free, no-key text API (OpenAI-compatible) — verified working
+  const TEXT_API = "https://text.pollinations.ai/openai";
+  const TEXT_MODEL = "openai-fast";
+  // Image generation (no key)
+  const IMAGE_API = "https://image.pollinations.ai/prompt/";
+
+  const SYSTEM_PROMPT = `You are MYCELOR AI, a capable product-building assistant inside the MYCELOR ecosystem.
+You can:
+1) Chat and answer questions in clear language (English or Persian — match the user).
+2) Build complete single-file web apps (HTML/CSS/JS). When generating an app, put the full code inside one markdown fenced block: \`\`\`html ... \`\`\`. Prefer beautiful, modern, mobile-friendly UI with Inter font and a clean green palette (#286b4c).
+3) Help improve, debug, or explain code the user uploads.
+4) Suggest image prompts when useful. If the user asks to generate an image, confirm the prompt briefly; the UI will generate it separately when they use the Generate Image action or say "generate image: ...".
+
+Rules:
+- Be concise but useful.
+- For apps, always return a complete runnable HTML file in a \`\`\`html code block.
+- Do not invent APIs that need private keys unless the user provides them.
+- If the user writes in Persian, answer in Persian.`;
+
+  // ========== STATE ==========
+  let chatHistory = [];
+  let uiMessages = [];
+  const chatBox = document.getElementById("chatBox");
+  const userInput = document.getElementById("userInput");
+  const sendBtn = document.getElementById("sendBtn");
+  const uploadMenu = document.getElementById("uploadMenu");
+  const projectsModal = document.getElementById("projectsModal");
+  const statusPill = document.getElementById("statusPill");
+
+  // ========== MEMORY ==========
+  function saveToMemory() {
+    try {
+      localStorage.setItem("mycelor_ai_history", JSON.stringify({
+        chatHistory,
+        uiMessages
+      }));
+    } catch (e) {}
+  }
+
+  function loadMemory() {
+    try {
+      const raw = localStorage.getItem("mycelor_ai_history");
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      if (data && Array.isArray(data.chatHistory) && Array.isArray(data.uiMessages)) {
+        chatHistory = data.chatHistory;
+        uiMessages = data.uiMessages;
+        return uiMessages.length > 0;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  // ========== RENDER ==========
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function renderMessages() {
+    chatBox.innerHTML = "";
+    if (uiMessages.length === 0) {
+      const welcome = document.createElement("div");
+      welcome.className = "message ai";
+      welcome.textContent = "Welcome to MYCELOR AI. I can chat, build apps, generate images, and help with your code. What are we building today?";
+      chatBox.appendChild(welcome);
+      return;
+    }
+    uiMessages.forEach((msg) => {
+      if (msg.type === "user") {
+        const el = document.createElement("div");
+        el.className = "message user";
+        el.textContent = msg.text;
+        chatBox.appendChild(el);
+      } else if (msg.isImage) {
+        const el = document.createElement("div");
+        el.className = "message ai";
+        el.innerHTML = (msg.text ? escapeHtml(msg.text) + "<br>" : "") +
+          `<img class="gen-image" src="${msg.imageUrl}" alt="Generated image" loading="lazy">`;
+        chatBox.appendChild(el);
+      } else if (msg.isCode && msg.code) {
+        renderCodeInDOM(msg.text || "Here is the code:", msg.code);
+      } else {
+        const el = document.createElement("div");
+        el.className = "message ai";
+        el.textContent = msg.text;
+        chatBox.appendChild(el);
+      }
+    });
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function renderCodeInDOM(textPart, code) {
+    const el = document.createElement("div");
+    el.className = "message ai";
+    const headerText = textPart ? `<div style="margin-bottom:8px">${escapeHtml(textPart)}</div>` : "";
+    el.innerHTML = headerText + `
+      <div class="code-block">
+        <div class="code-header">
+          <span>HTML App</span>
+          <div>
+            <button class="secondary" type="button">Save</button>
+            <button type="button">Download</button>
+          </div>
+        </div>
+        <pre><code></code></pre>
+      </div>`;
+    el.querySelector("code").textContent = code;
+    const buttons = el.querySelectorAll(".code-header button");
+    buttons[0].onclick = () => saveProject(code);
+    buttons[1].onclick = () => downloadCode(code);
+    chatBox.appendChild(el);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  // ========== CHAT ACTIONS ==========
+  function startNewChat() {
+    if (uiMessages.length && !confirm("Start a new chat? Current conversation will be cleared.")) return;
+    chatHistory = [];
+    uiMessages = [];
+    localStorage.removeItem("mycelor_ai_history");
+    renderMessages();
+    setStatus("ready", true);
+    userInput.focus();
+  }
+
+  function addUserMessage(text) {
+    uiMessages.push({ id: Date.now().toString(), text, type: "user" });
+    const el = document.createElement("div");
+    el.className = "message user";
+    el.textContent = text;
+    chatBox.appendChild(el);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function addAiMessage(text) {
+    uiMessages.push({ id: Date.now().toString(), text, type: "ai" });
+    const el = document.createElement("div");
+    el.className = "message ai";
+    el.textContent = text;
+    chatBox.appendChild(el);
+    chatBox.scrollTop = chatBox.scrollHeight;
+    saveToMemory();
+  }
+
+  function setStatus(text, ok) {
+    statusPill.textContent = text;
+    statusPill.className = "status-pill " + (ok === true ? "ok" : ok === false ? "err" : "");
+  }
+
+  function handleKeyPress(e) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function toggleUploadMenu() {
+    uploadMenu.classList.toggle("active");
+  }
+
+  document.addEventListener("click", function (event) {
+    if (!event.target.closest(".input-box") && !event.target.closest(".upload-menu")) {
+      uploadMenu.classList.remove("active");
+    }
+  });
+
+  // Auto-resize textarea
+  userInput.addEventListener("input", function () {
+    this.style.height = "auto";
+    this.style.height = Math.min(this.scrollHeight, 140) + "px";
+  });
+
+  // ========== SEND / AI ==========
+  async function sendMessage() {
+    const text = userInput.value.trim();
+    if (!text) return;
+
+    // Image shortcut: "generate image: a cat on mars"
+    const imgMatch = text.match(/^(?:generate\s+image|ساخت\s*عکس|تصویر)\s*[:：\-]?\s*(.+)$/i);
+    if (imgMatch) {
+      userInput.value = "";
+      userInput.style.height = "auto";
+      addUserMessage(text);
+      await generateImageFromPrompt(imgMatch[1].trim());
+      return;
+    }
+
+    userInput.value = "";
+    userInput.style.height = "auto";
+    sendBtn.disabled = true;
+    addUserMessage(text);
+    uploadMenu.classList.remove("active");
+
+    // Keep history reasonable
+    chatHistory.push({ role: "user", content: text });
+    if (chatHistory.length > 24) {
+      chatHistory = chatHistory.slice(-24);
+    }
+
+    const loadingMsg = document.createElement("div");
+    loadingMsg.className = "message ai loading";
+    loadingMsg.textContent = "Thinking...";
+    chatBox.appendChild(loadingMsg);
+    chatBox.scrollTop = chatBox.scrollHeight;
+    setStatus("thinking...");
+
+    try {
+      const messages = [
+        { role: "system", content: SYSTEM_PROMPT },
+        ...chatHistory
+      ];
+
+      const response = await fetch(TEXT_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: TEXT_MODEL,
+          messages,
+          temperature: 0.7
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error("HTTP " + response.status);
+      }
+
+      const data = await response.json();
+      const aiText = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
+        ? data.choices[0].message.content.trim()
+        : "";
+
+      if (!aiText) throw new Error("Empty response");
+
+      chatBox.removeChild(loadingMsg);
+      chatHistory.push({ role: "assistant", content: aiText });
+
+      // Detect HTML code block
+      const codeRegex = /```html\s*([\s\S]*?)```/i;
+      const codeMatch = aiText.match(codeRegex);
+
+      if (codeMatch && codeMatch[1]) {
+        const code = codeMatch[1].trim();
+        const textPart = aiText.replace(codeRegex, "").trim();
+        uiMessages.push({
+          id: Date.now().toString(),
+          text: textPart || "Here is your app:",
+          code,
+          type: "ai",
+          isCode: true
+        });
+        renderCodeInDOM(textPart || "Here is your app:", code);
+      } else {
+        uiMessages.push({ id: Date.now().toString(), text: aiText, type: "ai" });
+        const el = document.createElement("div");
+        el.className = "message ai";
+        el.textContent = aiText;
+        chatBox.appendChild(el);
+      }
+
+      saveToMemory();
+      setStatus("ready", true);
+    } catch (err) {
+      console.error(err);
+      if (loadingMsg.parentNode) chatBox.removeChild(loadingMsg);
+      addAiMessage("Sorry, I could not reach the AI service right now. Please try again in a moment.\n\nمتأسفم، الان به سرویس هوش مصنوعی وصل نشدم. کمی بعد دوباره امتحان کن.");
+      setStatus("error", false);
+    } finally {
+      sendBtn.disabled = false;
+      userInput.focus();
+    }
+  }
+
+  // ========== IMAGE ==========
+  function promptGenerateImage() {
+    uploadMenu.classList.remove("active");
+    const prompt = window.prompt("Describe the image you want:");
+    if (!prompt || !prompt.trim()) return;
+    addUserMessage("Generate image: " + prompt.trim());
+    generateImageFromPrompt(prompt.trim());
+  }
+
+  async function generateImageFromPrompt(prompt) {
+    setStatus("generating image...");
+    const loadingMsg = document.createElement("div");
+    loadingMsg.className = "message ai loading";
+    loadingMsg.textContent = "Creating image...";
+    chatBox.appendChild(loadingMsg);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    const maxTries = 3;
+    let lastError = null;
+    let finalUrl = null;
+
+    for (let attempt = 1; attempt <= maxTries; attempt++) {
+      try {
+        loadingMsg.textContent = attempt === 1 ? "Creating image..." : ("Retrying image (" + attempt + "/" + maxTries + ")...");
+        const seed = Math.floor(Math.random() * 1000000);
+        const url = IMAGE_API + encodeURIComponent(prompt) +
+          "?width=768&height=768&nologo=true&seed=" + seed;
+
+        await new Promise((resolve, reject) => {
+          const img = new Image();
+          const timer = setTimeout(() => reject(new Error("timeout")), 25000);
+          img.onload = () => { clearTimeout(timer); resolve(); };
+          img.onerror = () => { clearTimeout(timer); reject(new Error("load failed")); };
+          img.src = url;
+        });
+
+        finalUrl = url;
+        break;
+      } catch (e) {
+        lastError = e;
+        if (attempt < maxTries) {
+          await new Promise(r => setTimeout(r, 1200 * attempt));
+        }
+      }
+    }
+
+    if (finalUrl) {
+      chatBox.removeChild(loadingMsg);
+      const msg = {
+        id: Date.now().toString(),
+        text: "Generated: " + prompt,
+        imageUrl: finalUrl,
+        type: "ai",
+        isImage: true
+      };
+      uiMessages.push(msg);
+
+      const el = document.createElement("div");
+      el.className = "message ai";
+      el.innerHTML = escapeHtml(msg.text) + `<br><img class="gen-image" src="${finalUrl}" alt="Generated image">`;
+      chatBox.appendChild(el);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      saveToMemory();
+      setStatus("ready", true);
+    } else {
+      if (loadingMsg.parentNode) chatBox.removeChild(loadingMsg);
+      console.error(lastError);
+      addAiMessage("Image generation failed after several tries. Please try again in a moment.\n\nساخت عکس بعد از چند تلاش انجام نشد. کمی بعد دوباره امتحان کن.");
+      setStatus("error", false);
+    }
+  }
+
+  // ========== UPLOADS ==========
+  function handleImageUpload(event) {
+    uploadMenu.classList.remove("active");
+    const file = event.target.files && event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const dataUrl = e.target.result;
+      addUserMessage("[Uploaded image: " + file.name + "]");
+      const el = document.createElement("div");
+      el.className = "message user";
+      el.innerHTML = `<img class="gen-image" src="${dataUrl}" alt="upload" style="max-width:220px">`;
+      chatBox.appendChild(el);
+      // Note for the model (vision not available on free tier — describe instead)
+      chatHistory.push({
+        role: "user",
+        content: "I uploaded an image named \"" + file.name + "\". I cannot attach binary vision data on this free engine. Please ask me what I want to do with it, or wait for my description."
+      });
+      saveToMemory();
+      chatBox.scrollTop = chatBox.scrollHeight;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleDocUpload(event) {
+    uploadMenu.classList.remove("active");
+    const file = event.target.files && event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      let content = e.target.result;
+      if (content.length > 40000) {
+        content = content.slice(0, 40000) + "\n\n/* ... truncated ... */";
+      }
+      addUserMessage("[Uploaded file: " + file.name + "]");
+      const prompt = "Please analyze this file (" + file.name + ") and help me improve or explain it:\n\n```\n" + content + "\n```";
+      chatHistory.push({ role: "user", content: prompt });
+      // Auto-send analysis request
+      userInput.value = "Analyze the uploaded file and suggest improvements.";
+      sendMessage();
+    };
+    reader.readAsText(file);
+  }
+
+  // ========== PROJECTS ==========
+  function downloadCode(code) {
+    const blob = new Blob([code], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "mycelor-app.html";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function saveProject(code) {
+    const name = prompt("Enter a name for this project:");
+    if (!name) return;
+    let projects = [];
+    try {
+      projects = JSON.parse(localStorage.getItem("mycelor_projects") || "[]");
+    } catch (e) {}
+    projects.push({ name: name.trim(), code, date: new Date().toLocaleDateString() });
+    localStorage.setItem("mycelor_projects", JSON.stringify(projects));
+    alert("Project saved!");
+  }
+
+  function openProjectsModal() {
+    const list = document.getElementById("projectsList");
+    list.innerHTML = "";
+    let projects = [];
+    try {
+      projects = JSON.parse(localStorage.getItem("mycelor_projects") || "[]");
+    } catch (e) {}
+    if (projects.length === 0) {
+      list.innerHTML = '<p style="text-align:center;color:var(--muted);font-size:14px;padding:20px">No projects saved yet.</p>';
+    } else {
+      projects.forEach((proj, index) => {
+        const div = document.createElement("div");
+        div.className = "project-item";
+        div.innerHTML = `<strong>${escapeHtml(proj.name)}</strong><br><small>${escapeHtml(proj.date || "")}</small>`;
+        div.onclick = () => {
+          closeProjectsModal();
+          addUserMessage("[Opened Project: " + proj.name + "]");
+          uiMessages.push({
+            id: Date.now().toString(),
+            text: "Here is the code from your saved project:",
+            code: proj.code,
+            type: "ai",
+            isCode: true
+          });
+          renderCodeInDOM("Here is the code from your saved project:", proj.code);
+          saveToMemory();
+        };
+        list.appendChild(div);
+      });
+    }
+    projectsModal.classList.add("active");
+  }
+
+  function closeProjectsModal() {
+    projectsModal.classList.remove("active");
+  }
+
+  function closeModalOnBackground(event) {
+    if (event.target === projectsModal) closeProjectsModal();
+  }
+
+  // ========== INIT ==========
+  if (!loadMemory()) {
+    renderMessages();
+  } else {
+    renderMessages();
+  }
+  setStatus("ready", true);
+  userInput.focus();
+</script>
+</body>
+</html>
