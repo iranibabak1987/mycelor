@@ -395,9 +395,12 @@
 
 <script>
   // ========== CONFIG ==========
-  // Free, no-key text API (OpenAI-compatible) — verified working
-  const TEXT_API = "https://text.pollinations.ai/openai";
-  const TEXT_MODEL = "openai-fast";
+  // Multiple free no-key providers (tried in order until one works)
+  const TEXT_PROVIDERS = [
+    { url: "https://api.apiaifree.com/v1/chat/completions", model: "free-ai" },
+    { url: "https://api.apillmfree.com/v1/chat/completions", model: "free-ai" },
+    { url: "https://text.pollinations.ai/openai", model: "openai-fast" }
+  ];
   // Image generation (no key)
   const IMAGE_API = "https://image.pollinations.ai/prompt/";
 
@@ -610,26 +613,48 @@ Rules:
         ...chatHistory
       ];
 
-      const response = await fetch(TEXT_API, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: TEXT_MODEL,
-          messages,
-          temperature: 0.7
-        })
-      });
+      let aiText = "";
+      let lastErr = null;
 
-      if (!response.ok) {
-        throw new Error("HTTP " + response.status);
+      for (let i = 0; i < TEXT_PROVIDERS.length; i++) {
+        const provider = TEXT_PROVIDERS[i];
+        try {
+          loadingMsg.textContent = i === 0 ? "Thinking..." : ("Trying backup " + i + "...");
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 28000);
+          const response = await fetch(provider.url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model: provider.model,
+              messages,
+              temperature: 0.7
+            }),
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+
+          if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+          }
+
+          const data = await response.json();
+          const content = data && data.choices && data.choices[0] && data.choices[0].message
+            ? data.choices[0].message.content
+            : "";
+          aiText = (content || "").trim();
+          if (!aiText) throw new Error("Empty response");
+          lastErr = null;
+          break;
+        } catch (e) {
+          lastErr = e;
+          console.warn("Provider failed:", provider.url, e);
+        }
       }
 
-      const data = await response.json();
-      const aiText = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
-        ? data.choices[0].message.content.trim()
-        : "";
-
-      if (!aiText) throw new Error("Empty response");
+      if (!aiText) {
+        throw lastErr || new Error("All providers failed");
+      }
 
       chatBox.removeChild(loadingMsg);
       chatHistory.push({ role: "assistant", content: aiText });
@@ -662,7 +687,7 @@ Rules:
     } catch (err) {
       console.error(err);
       if (loadingMsg.parentNode) chatBox.removeChild(loadingMsg);
-      addAiMessage("Sorry, I could not reach the AI service right now. Please try again in a moment.\n\nمتأسفم، الان به سرویس هوش مصنوعی وصل نشدم. کمی بعد دوباره امتحان کن.");
+      addAiMessage("Sorry, I could not reach the AI service right now. Please wait ~1 minute and try again.\n\nمتأسفم، الان به سرویس وصل نشدم. حدود یک دقیقه صبر کن و دوباره امتحان کن.");
       setStatus("error", false);
     } finally {
       sendBtn.disabled = false;
