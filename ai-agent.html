@@ -159,6 +159,11 @@
 </div>
 
 <script>
+  // --- محدودیت‌های حجم فایل ---
+  const MAX_TEXT_FILE_SIZE = 30 * 1024 * 1024; // 30 مگابایت برای فایل‌های متنی/پروژه
+  const MAX_MEDIA_FILE_SIZE = 5 * 1024 * 1024; // 5 مگابایت برای عکس/ویدیو
+  // ----------------------------
+
   const chatBox = document.getElementById('chatBox');
   const userInput = document.getElementById('userInput');
   const sendBtn = document.getElementById('sendBtn');
@@ -260,17 +265,33 @@
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
   }
 
+  // --- بررسی حجم فایل عکس/ویدیو ---
   function handleImageUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
-    addUserMessage(`[Uploaded Image: ${file.name}]`);
+
+    if (file.size > MAX_MEDIA_FILE_SIZE) {
+      alert(`File is too large (${(file.size/1024/1024).toFixed(1)}MB). Max allowed for media is 5MB.`);
+      event.target.value = '';
+      return;
+    }
+
+    addUserMessage(`[Uploaded Image/Video: ${file.name}]`);
     uploadMenu.classList.remove('active');
     setTimeout(() => addAiMessage("I have received your image. It looks great! What would you like to change?"), 1000);
   }
 
+  // --- بررسی حجم فایل سند ---
   function handleDocUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
+
+    if (file.size > MAX_TEXT_FILE_SIZE) {
+      alert(`File is too large (${(file.size/1024/1024).toFixed(1)}MB). Max allowed for documents is 30MB.`);
+      event.target.value = '';
+      return;
+    }
+
     uploadMenu.classList.remove('active');
     readFileAndSend(file);
   }
@@ -279,6 +300,13 @@
   function handleProjectUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
+
+    if (file.size > MAX_TEXT_FILE_SIZE) {
+      alert(`File is too large (${(file.size/1024/1024).toFixed(1)}MB). Max allowed for projects is 30MB.`);
+      event.target.value = '';
+      return;
+    }
+
     projectsModal.classList.remove('active');
     readFileAndSend(file);
   }
@@ -289,7 +317,7 @@
     reader.onload = function(e) {
       let text = e.target.result;
       // اگر فایل باینری بود، فقط اسمش را بفرست
-      if (file.name.endsWith('.html') || file.name.endsWith('.txt') || file.name.endsWith('.js') || file.name.endsWith('.css')) {
+      if (file.name.endsWith('.html') || file.name.endsWith('.txt') || file.name.endsWith('.js') || file.name.endsWith('.css') || file.name.endsWith('.md')) {
         addUserMessage(`[Uploaded File: ${file.name}]`);
         const prompt = `I have uploaded a file named "${file.name}". Here is the content:\n\n\`\`\`\n${text}\n\`\`\`\n\nPlease analyze it, fix any bugs, or tell me how to improve it.`;
         sendMessageToAI(prompt);
