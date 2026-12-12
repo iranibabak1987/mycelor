@@ -451,7 +451,11 @@
     </div>
     <div class="modal-body">
       <div class="settings-field">
-        <label>Gemini API Key</label>
+        <label>Worker URL (برای همه کاربران سایت)</label>
+        <input type="text" id="workerUrlInput" placeholder="https://mycelor-ai-proxy.xxxxx.workers.dev" autocomplete="off">
+      </div>
+      <div class="settings-field">
+        <label>Gemini API Key (فقط تست شخصی — اختیاری)</label>
         <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." autocomplete="off">
       </div>
       <div class="settings-field">
@@ -469,8 +473,9 @@
         <button onclick="clearGeminiKey()">Remove Key</button>
       </div>
       <p class="settings-hint">
-        کلید فقط در مرورگر خودت (LocalStorage) ذخیره می‌شود و به سرور ما ارسال نمی‌شود.<br>
-        اگر Gemini در دسترس نباشد، خودکار از سرویس‌های رایگان پشتیبان استفاده می‌شود.
+        برای کاربران سایت: Worker URL را بگذار (کلید روی Cloudflare می‌ماند).<br>
+        کلید مستقیم فقط برای تست شخصی است و در LocalStorage مرورگر ذخیره می‌شود.<br>
+        اگر این‌ها کار نکنند، خودکار از سرویس رایگان پشتیبان استفاده می‌شود.
       </p>
     </div>
   </div>
@@ -478,6 +483,8 @@
 
 <script>
   // ========== CONFIG ==========
+  // Default Worker for ALL site visitors (Gemini key stays on Cloudflare)
+  const DEFAULT_WORKER_URL = "https://mycelor-ai-proxy.irani-babak1987-209.workers.dev";
   // Free no-key providers (fallback)
   const FREE_PROVIDERS = [
     { url: "https://api.apiaifree.com/v1/chat/completions", model: "free-ai", headers: {} },
@@ -494,17 +501,61 @@
   function getGeminiModel() {
     try { return localStorage.getItem("mycelor_gemini_model") || "gemini-2.0-flash"; } catch (e) { return "gemini-2.0-flash"; }
   }
+  function getWorkerUrl() {
+    try {
+      const custom = (localStorage.getItem("mycelor_worker_url") || "").trim().replace(/\/$/, "");
+      if (custom) return custom;
+    } catch (e) {}
+    return DEFAULT_WORKER_URL;
+  }
   function buildProviders() {
     const list = [];
+    const model = getGeminiModel();
+    const workerUrl = getWorkerUrl();
     const key = getGeminiKey();
-    if (key) {
+
+    // 1) Cloudflare Worker proxy (shared for all users; key stays on server)
+    if (workerUrl) {
       list.push({
-        url: GEMINI_URL,
-        model: getGeminiModel(),
-        headers: { "Authorization": "Bearer " + key }
+        name: "MYCELOR Worker",
+        url: workerUrl,
+        model,
+        headers: {}
       });
     }
-    return list.concat(FREE_PROVIDERS);
+
+    // 2) Personal browser key (owner testing only)
+    if (key) {
+      list.push({
+        name: "Gemini (Bearer)",
+        url: GEMINI_URL,
+        model,
+        headers: { "Authorization": "Bearer " + key }
+      });
+      list.push({
+        name: "Gemini (x-goog-api-key)",
+        url: GEMINI_URL,
+        model,
+        headers: { "x-goog-api-key": key }
+      });
+      list.push({
+        name: "Gemini (query key)",
+        url: GEMINI_URL + "?key=" + encodeURIComponent(key),
+        model,
+        headers: {}
+      });
+    }
+
+    // 3) Free public backups
+    FREE_PROVIDERS.forEach(function (p, idx) {
+      list.push({
+        name: "Free backup " + (idx + 1),
+        url: p.url,
+        model: p.model,
+        headers: p.headers || {}
+      });
+    });
+    return list;
   }
 
   const SYSTEM_PROMPT = `You are MYCELOR AI, a capable product-building assistant inside the MYCELOR ecosystem.
@@ -710,6 +761,7 @@ Rules:
     chatBox.scrollTop = chatBox.scrollHeight;
     setStatus("thinking...");
 
+    const failNotes = [];
     try {
       const messages = [
         { role: "system", content: SYSTEM_PROMPT },
@@ -718,12 +770,13 @@ Rules:
 
       let aiText = "";
       let lastErr = null;
+      let usedProvider = "";
       const providers = buildProviders();
 
       for (let i = 0; i < providers.length; i++) {
         const provider = providers[i];
         try {
-          loadingMsg.textContent = i === 0 ? "Thinking..." : ("Trying backup " + i + "...");
+          loadingMsg.textContent = i === 0 ? "Thinking..." : ("Trying " + (provider.name || ("backup " + i)) + "...");
           const controller = new AbortController();
           const timer = setTimeout(() => controller.abort(), 28000);
           const headers = Object.assign({ "Content-Type": "application/json" }, provider.headers || {});
@@ -740,7 +793,14 @@ Rules:
           clearTimeout(timer);
 
           if (!response.ok) {
-            throw new Error("HTTP " + response.status);
+            let detail = "HTTP " + response.status;
+            try {
+              const errBody = await response.json();
+              if (errBody && errBody.error) {
+                detail += " — " + (errBody.error.message || errBody.error.code || JSON.stringify(errBody.error));
+              }
+            } catch (e2) {}
+            throw new Error(detail);
           }
 
           const data = await response.json();
@@ -749,11 +809,13 @@ Rules:
             : "";
           aiText = (content || "").trim();
           if (!aiText) throw new Error("Empty response");
+          usedProvider = provider.name || provider.url;
           lastErr = null;
           break;
         } catch (e) {
           lastErr = e;
-          console.warn("Provider failed:", provider.url, e);
+          failNotes.push((provider.name || "provider") + ": " + (e && e.message ? e.message : String(e)));
+          console.warn("Provider failed:", provider.name || provider.url, e);
         }
       }
 
@@ -788,11 +850,23 @@ Rules:
       }
 
       saveToMemory();
-      setStatus("ready", true);
+      setStatus(usedProvider.indexOf("Gemini") === 0 ? "gemini" : "ready", true);
     } catch (err) {
       console.error(err);
       if (loadingMsg.parentNode) chatBox.removeChild(loadingMsg);
-      addAiMessage("Sorry, I could not reach the AI service right now. Please wait ~1 minute and try again.\n\nمتأسفم، الان به سرویس وصل نشدم. حدود یک دقیقه صبر کن و دوباره امتحان کن.");
+      const hasKey = !!getGeminiKey();
+      let tip = "لطفاً این‌ها را چک کن:\n";
+      if (hasKey) {
+        tip += "1) کلید Gemini در Settings درست ذخیره شده؟\n";
+        tip += "2) VPN روشن است؟ (برای Gemini از ایران معمولاً لازم است)\n";
+        tip += "3) مدل انتخاب‌شده در لیست رایگان باشد\n";
+      } else {
+        tip += "1) کلید Gemini را در Settings وارد کن\n";
+        tip += "2) اگر VPN داری روشن کن و دوباره امتحان کن\n";
+      }
+      tip += "3) یک دقیقه صبر کن و دوباره بفرست\n\n";
+      tip += "جزئیات فنی (برای دیباگ):\n" + (typeof failNotes !== "undefined" && failNotes.length ? failNotes.slice(0, 4).join("\n") : (err && err.message ? err.message : "unknown"));
+      addAiMessage("نتوانستم به سرویس AI وصل شوم.\n\n" + tip);
       setStatus("error", false);
     } finally {
       sendBtn.disabled = false;
@@ -988,6 +1062,7 @@ Rules:
   const settingsModal = document.getElementById("settingsModal");
 
   function openSettingsModal() {
+    document.getElementById("workerUrlInput").value = getWorkerUrl();
     document.getElementById("geminiKeyInput").value = getGeminiKey();
     document.getElementById("geminiModelSelect").value = getGeminiModel();
     settingsModal.classList.add("active");
@@ -1002,9 +1077,12 @@ Rules:
   }
 
   function saveSettings() {
+    const workerUrl = (document.getElementById("workerUrlInput").value || "").trim().replace(/\/$/, "");
     const key = (document.getElementById("geminiKeyInput").value || "").trim();
     const model = document.getElementById("geminiModelSelect").value || "gemini-2.0-flash";
     try {
+      if (workerUrl) localStorage.setItem("mycelor_worker_url", workerUrl);
+      else localStorage.removeItem("mycelor_worker_url");
       if (key) localStorage.setItem("mycelor_gemini_key", key);
       else localStorage.removeItem("mycelor_gemini_key");
       localStorage.setItem("mycelor_gemini_model", model);
@@ -1013,18 +1091,23 @@ Rules:
       return;
     }
     closeSettingsModal();
-    setStatus(key ? "gemini ready" : "ready", true);
-    addAiMessage(key
-      ? "Gemini key saved. Stronger model is now active.\n\nکلید Gemini ذخیره شد. مدل قوی‌تر فعال است."
-      : "Gemini key removed. Using free backup providers.\n\nکلید حذف شد. از سرویس‌های رایگان استفاده می‌شود.");
+    const mode = workerUrl ? "worker ready" : (key ? "gemini ready" : "ready");
+    setStatus(mode, true);
+    addAiMessage(
+      workerUrl
+        ? "Worker URL saved. Site users can use AI through your secure proxy.\n\nآدرس Worker ذخیره شد. کاربران از طریق پراکسی امن تو به AI وصل می‌شوند."
+        : (key
+          ? "Gemini key saved for personal testing.\n\nکلید برای تست شخصی ذخیره شد."
+          : "Settings cleared. Using free backups.\n\nتنظیمات پاک شد.")
+    );
   }
 
   function clearGeminiKey() {
     document.getElementById("geminiKeyInput").value = "";
     try { localStorage.removeItem("mycelor_gemini_key"); } catch (e) {}
     closeSettingsModal();
-    setStatus("ready", true);
-    addAiMessage("Gemini key removed. Using free backup providers.\n\nکلید حذف شد.");
+    setStatus(getWorkerUrl() ? "worker ready" : "ready", true);
+    addAiMessage("Gemini browser key removed.\n\nکلید مرورگر حذف شد.");
   }
 
   // ========== INIT ==========
@@ -1033,7 +1116,7 @@ Rules:
   } else {
     renderMessages();
   }
-  setStatus(getGeminiKey() ? "gemini ready" : "ready", true);
+  setStatus(getWorkerUrl() ? "worker ready" : (getGeminiKey() ? "gemini ready" : "ready"), true);
   userInput.focus();
 </script>
 </body>
