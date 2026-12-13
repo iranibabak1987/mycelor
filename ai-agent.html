@@ -585,16 +585,17 @@
 
   const SYSTEM_PROMPT = `You are MYCELOR AI, a capable product-building assistant inside the MYCELOR ecosystem.
 You can:
-1) Chat and answer questions in clear language (English or Persian — match the user).
+1) Chat and answer questions in clear language (match the user's language).
 2) Build complete single-file web apps (HTML/CSS/JS). When generating an app, put the full code inside one markdown fenced block: \`\`\`html ... \`\`\`. Prefer beautiful, modern, mobile-friendly UI with Inter font and a clean green palette (#286b4c).
 3) Help improve, debug, or explain code the user uploads.
-4) Suggest image prompts when useful. If the user asks to generate an image, confirm the prompt briefly; the UI will generate it separately when they use the Generate Image action or say "generate image: ...".
+4) Image/logo generation is handled by the UI (not by writing HTML/SVG code). If the user asks only for an image, logo, icon, poster, or illustration, do NOT output code. Reply in one short sentence that the image is being created.
 
 Rules:
 - Be concise but useful.
-- For apps, always return a complete runnable HTML file in a \`\`\`html code block.
+- For apps/websites only, return a complete runnable HTML file in a \`\`\`html code block.
+- Never answer pure image/logo design requests with HTML, CSS, or SVG code.
 - Do not invent APIs that need private keys unless the user provides them.
-- If the user writes in Persian, answer in Persian.`;
+- Match the user's language.`;
 
   // ========== STATE ==========
   let chatHistory = [];
@@ -866,17 +867,58 @@ Rules:
   });
 
   // ========== SEND / AI ==========
+  function detectImageIntent(text) {
+    const t = (text || "").trim();
+    if (!t) return null;
+
+    // Explicit prefix forms
+    let m = t.match(/^(?:generate\s+image|create\s+image|make\s+(?:an?\s+)?image|draw|ساخت\s*عکس|تولید\s*تصویر|تصویر|عکس)\s*[:：\-]?\s*(.+)$/i);
+    if (m && m[1]) return m[1].trim();
+
+    m = t.match(/^(?:design\s+(?:a\s+)?logo|create\s+(?:a\s+)?logo|make\s+(?:a\s+)?logo|generate\s+(?:a\s+)?logo|logo\s+design|طراحی\s*لوگو|لوگو\s*بساز|ساخت\s*لوگو)\s*[:：\-]?\s*(.+)$/i);
+    if (m && m[1]) return "professional logo design, clean vector style, " + m[1].trim();
+
+    // Natural phrases (whole message is about image/logo only)
+    const imageOnly = /^(?:please\s+)?(?:can\s+you\s+)?(?:generate|create|make|draw|design)\s+(?:me\s+)?(?:an?\s+)?(?:image|picture|photo|illustration|icon|poster|banner|logo)\b[\s,:：\-]*(.+)$/i;
+    m = t.match(imageOnly);
+    if (m && m[1]) {
+      const prompt = m[1].trim();
+      if (/\blogo\b/i.test(t) || /لوگو/.test(t)) {
+        return "professional logo design, clean vector style, " + prompt;
+      }
+      return prompt;
+    }
+
+    // Short Persian natural forms
+    m = t.match(/^(?:یک\s+)?(?:عکس|تصویر|لوگو|پوستر|آیکون)\s+(?:از\s+|برای\s+)?(.+)$/i);
+    if (m && m[1] && t.length < 120) {
+      if (/لوگو/.test(t)) return "professional logo design, clean vector style, " + m[1].trim();
+      return m[1].trim();
+    }
+
+    // If user clearly asks for logo/image and NOT a website/app
+    const wantsImage = /\b(logo|image|picture|illustration|icon|poster|banner)\b/i.test(t) || /لوگو|عکس|تصویر|پوستر|آیکون/.test(t);
+    const wantsApp = /\b(website|web\s*app|html|landing|page|site|app|dashboard|کد|سایت|صفحه|اپ)\b/i.test(t);
+    if (wantsImage && !wantsApp && t.length < 160) {
+      if (/\blogo\b/i.test(t) || /لوگو/.test(t)) {
+        return "professional logo design, clean vector style, " + t;
+      }
+      return t;
+    }
+    return null;
+  }
+
   async function sendMessage() {
     const text = userInput.value.trim();
     if (!text) return;
 
-    // Image shortcut: "generate image: a cat on mars"
-    const imgMatch = text.match(/^(?:generate\s+image|ساخت\s*عکس|تصویر)\s*[:：\-]?\s*(.+)$/i);
-    if (imgMatch) {
+    // Auto image/logo requests → image generator (not HTML code)
+    const imageIntent = detectImageIntent(text);
+    if (imageIntent) {
       userInput.value = "";
       userInput.style.height = "auto";
       addUserMessage(text);
-      await generateImageFromPrompt(imgMatch[1].trim());
+      await generateImageFromPrompt(imageIntent);
       return;
     }
 
