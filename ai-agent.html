@@ -587,13 +587,15 @@
 You can:
 1) Chat and answer questions in clear language (match the user's language).
 2) Build complete single-file web apps (HTML/CSS/JS). When generating an app, put the full code inside one markdown fenced block: \`\`\`html ... \`\`\`. Prefer beautiful, modern, mobile-friendly UI with Inter font and a clean green palette (#286b4c).
-3) Help improve, debug, or explain code the user uploads.
-4) Image/logo generation is handled by the UI (not by writing HTML/SVG code). If the user asks only for an image, logo, icon, poster, or illustration, do NOT output code. Reply in one short sentence that the image is being created.
+3) Create short cartoon-style or advertising animations as a single HTML file using CSS and light JavaScript (about 3–8 second loops). Use shapes, text, simple characters, motion, and brand colors — no external video files. Put the full file in \`\`\`html ... \`\`\`.
+4) Help improve, debug, or explain code the user uploads.
+5) Still image/logo generation is handled by the UI. If the user asks ONLY for a static image/logo/poster (not an animation), do NOT output code; reply briefly that the image is being created.
 
 Rules:
 - Be concise but useful.
-- For apps/websites only, return a complete runnable HTML file in a \`\`\`html code block.
-- Never answer pure image/logo design requests with HTML, CSS, or SVG code.
+- For apps, websites, and animations, return a complete runnable HTML file in a \`\`\`html code block.
+- For "animation", "animated ad", "cartoon animation", "motion logo", "promo animation": always deliver animated HTML/CSS (not a static image).
+- Never answer pure static image/logo requests with HTML/SVG code.
 - Do not invent APIs that need private keys unless the user provides them.
 - Match the user's language.`;
 
@@ -896,7 +898,11 @@ Rules:
       return m[1].trim();
     }
 
-    // If user clearly asks for logo/image and NOT a website/app
+    // Animations must go to the chat model (HTML/CSS), not static image API
+    const wantsAnimation = /\b(animat(?:e|ion|ed)|motion\s+logo|cartoon|promo\s+video|after\s*effects)\b/i.test(t) || /انیمیشن|متحرک|کارتون/.test(t);
+    if (wantsAnimation) return null;
+
+    // If user clearly asks for logo/image and NOT a website/app/animation
     const wantsImage = /\b(logo|image|picture|illustration|icon|poster|banner)\b/i.test(t) || /لوگو|عکس|تصویر|پوستر|آیکون/.test(t);
     const wantsApp = /\b(website|web\s*app|html|landing|page|site|app|dashboard|کد|سایت|صفحه|اپ)\b/i.test(t);
     if (wantsImage && !wantsApp && t.length < 160) {
