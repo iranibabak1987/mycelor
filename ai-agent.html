@@ -733,15 +733,29 @@ Rules:
   let isListening = false;
   const micBtn = document.getElementById("micBtn");
 
+  function browserLang() {
+    try {
+      return (navigator.language || navigator.userLanguage || "en-US").replace("_", "-");
+    } catch (e) {
+      return "en-US";
+    }
+  }
+
   function detectSpeechLang(text) {
-    return /[\u0600-\u06FF]/.test(text || "") ? "fa-IR" : "en-US";
+    const t = text || "";
+    if (/[\u0600-\u06FF]/.test(t)) return "fa-IR";
+    if (/[\u0400-\u04FF]/.test(t)) return "ru-RU";
+    if (/[\u3040-\u30ff]/.test(t)) return "ja-JP";
+    if (/[\u3400-\u9fff]/.test(t)) return "zh-CN";
+    // Global default: browser language (not locked to Persian)
+    return browserLang();
   }
 
   function makeSpeakButton(text) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "speak-btn";
-    btn.innerHTML = "🔊 پخش صدا";
+    btn.innerHTML = "🔊 Speak";
     btn.onclick = function (e) {
       e.stopPropagation();
       speakText(text);
@@ -751,7 +765,7 @@ Rules:
 
   function speakText(text) {
     if (!window.speechSynthesis) {
-      alert("مرورگر شما خواندن صدا را پشتیبانی نمی‌کند.");
+      alert("Speech playback is not supported in this browser.");
       return;
     }
     const clean = String(text || "")
@@ -775,7 +789,7 @@ Rules:
   function toggleVoiceInput() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      alert("تشخیص صدا در این مرورگر پشتیبانی نمی‌شود.\nChrome یا Edge را امتحان کن.");
+      alert("Speech recognition is not supported in this browser.\nTry Chrome or Edge.");
       return;
     }
     if (isListening) {
@@ -783,7 +797,8 @@ Rules:
       return;
     }
     recognition = new SR();
-    recognition.lang = "fa-IR";
+    // Browser language for global users
+    recognition.lang = browserLang();
     recognition.interimResults = true;
     recognition.continuous = false;
 
@@ -802,18 +817,15 @@ Rules:
     };
     recognition.onresult = function (event) {
       let finalText = "";
-      let interim = "";
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const t = event.results[i][0].transcript;
         if (event.results[i].isFinal) finalText += t;
-        else interim += t;
       }
       if (finalText) {
         userInput.value = (userInput.value ? userInput.value + " " : "") + finalText.trim();
         userInput.dispatchEvent(new Event("input"));
         stopVoiceInput();
-      } else if (interim) {
-        // show interim in status only
+      } else {
         setStatus("listening...", true);
       }
     };
@@ -821,7 +833,7 @@ Rules:
       recognition.start();
     } catch (e) {
       stopVoiceInput();
-      alert("نتوانستم میکروفون را شروع کنم. دسترسی میکروفون را بررسی کن.");
+      alert("Could not start the microphone. Please allow mic permission.");
     }
   }
 
