@@ -205,6 +205,31 @@
     flex-shrink: 0;
   }
   .icon-btn:hover { background: var(--green); color: white; }
+  .icon-btn.listening {
+    background: #b42318;
+    color: white;
+    animation: pulse-mic 1s infinite;
+  }
+  @keyframes pulse-mic {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+  .speak-btn {
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--green-light);
+    color: var(--green);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .speak-btn:hover { background: var(--green); color: white; border-color: var(--green); }
   #userInput {
     flex: 1;
     border: none;
@@ -425,6 +450,9 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
       </button>
       <textarea id="userInput" rows="1" placeholder="Ask anything, describe an app, or request an image..." onkeydown="handleKeyPress(event)"></textarea>
+      <button class="icon-btn" id="micBtn" title="Voice input" onclick="toggleVoiceInput()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+      </button>
       <button id="sendBtn" onclick="sendMessage()">Send</button>
     </div>
   </div>
@@ -613,9 +641,11 @@ Rules:
   function renderMessages() {
     chatBox.innerHTML = "";
     if (uiMessages.length === 0) {
+      const welcomeText = "Welcome to MYCELOR AI. I can chat, build apps, generate images, and help with your code. What are we building today?";
       const welcome = document.createElement("div");
       welcome.className = "message ai";
-      welcome.textContent = "Welcome to MYCELOR AI. I can chat, build apps, generate images, and help with your code. What are we building today?";
+      welcome.textContent = welcomeText;
+      welcome.appendChild(makeSpeakButton(welcomeText));
       chatBox.appendChild(welcome);
       return;
     }
@@ -636,7 +666,8 @@ Rules:
       } else {
         const el = document.createElement("div");
         el.className = "message ai";
-        el.textContent = msg.text;
+        el.textContent = msg.text || "";
+        if (msg.text) el.appendChild(makeSpeakButton(msg.text));
         chatBox.appendChild(el);
       }
     });
@@ -691,9 +722,107 @@ Rules:
     const el = document.createElement("div");
     el.className = "message ai";
     el.textContent = text;
+    el.appendChild(makeSpeakButton(text));
     chatBox.appendChild(el);
     chatBox.scrollTop = chatBox.scrollHeight;
     saveToMemory();
+  }
+
+  // ========== VOICE ==========
+  let recognition = null;
+  let isListening = false;
+  const micBtn = document.getElementById("micBtn");
+
+  function detectSpeechLang(text) {
+    return /[\u0600-\u06FF]/.test(text || "") ? "fa-IR" : "en-US";
+  }
+
+  function makeSpeakButton(text) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "speak-btn";
+    btn.innerHTML = "🔊 پخش صدا";
+    btn.onclick = function (e) {
+      e.stopPropagation();
+      speakText(text);
+    };
+    return btn;
+  }
+
+  function speakText(text) {
+    if (!window.speechSynthesis) {
+      alert("مرورگر شما خواندن صدا را پشتیبانی نمی‌کند.");
+      return;
+    }
+    const clean = String(text || "")
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!clean) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(clean.slice(0, 1200));
+    u.lang = detectSpeechLang(clean);
+    u.rate = 1;
+    window.speechSynthesis.speak(u);
+  }
+
+  function stopVoiceInput() {
+    isListening = false;
+    if (micBtn) micBtn.classList.remove("listening");
+    try { if (recognition) recognition.stop(); } catch (e) {}
+  }
+
+  function toggleVoiceInput() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      alert("تشخیص صدا در این مرورگر پشتیبانی نمی‌شود.\nChrome یا Edge را امتحان کن.");
+      return;
+    }
+    if (isListening) {
+      stopVoiceInput();
+      return;
+    }
+    recognition = new SR();
+    recognition.lang = "fa-IR";
+    recognition.interimResults = true;
+    recognition.continuous = false;
+
+    recognition.onstart = function () {
+      isListening = true;
+      if (micBtn) micBtn.classList.add("listening");
+      setStatus("listening...", true);
+    };
+    recognition.onerror = function () {
+      stopVoiceInput();
+      setStatus("ready", true);
+    };
+    recognition.onend = function () {
+      stopVoiceInput();
+      setStatus("ready", true);
+    };
+    recognition.onresult = function (event) {
+      let finalText = "";
+      let interim = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const t = event.results[i][0].transcript;
+        if (event.results[i].isFinal) finalText += t;
+        else interim += t;
+      }
+      if (finalText) {
+        userInput.value = (userInput.value ? userInput.value + " " : "") + finalText.trim();
+        userInput.dispatchEvent(new Event("input"));
+        stopVoiceInput();
+      } else if (interim) {
+        // show interim in status only
+        setStatus("listening...", true);
+      }
+    };
+    try {
+      recognition.start();
+    } catch (e) {
+      stopVoiceInput();
+      alert("نتوانستم میکروفون را شروع کنم. دسترسی میکروفون را بررسی کن.");
+    }
   }
 
   function setStatus(text, ok) {
@@ -843,11 +972,12 @@ Rules:
         const el = document.createElement("div");
         el.className = "message ai";
         el.textContent = aiText;
+        el.appendChild(makeSpeakButton(aiText));
         chatBox.appendChild(el);
       }
 
       saveToMemory();
-      setStatus(usedProvider.indexOf("Gemini") === 0 ? "gemini" : "ready", true);
+      setStatus(usedProvider.indexOf("Gemini") === 0 || usedProvider.indexOf("personal") !== -1 ? "gemini" : "ready", true);
     } catch (err) {
       console.error(err);
       if (loadingMsg.parentNode) chatBox.removeChild(loadingMsg);
