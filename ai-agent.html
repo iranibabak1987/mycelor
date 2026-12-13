@@ -517,33 +517,27 @@
     const workerUrl = getWorkerUrl();
     const key = getGeminiKey();
 
-    // 1) Cloudflare Worker proxy (shared for all users; key stays on server)
-    if (workerUrl) {
-      list.push({
-        name: "MYCELOR Worker",
-        url: workerUrl,
-        model,
-        headers: {}
-      });
-    }
-
-    // 2) Personal browser key (owner testing only)
+    // 1) Personal Gemini key first (your own quota, separate from site users)
     if (key) {
       list.push({
-        name: "Gemini (Bearer)",
+        name: "Gemini personal",
         url: GEMINI_URL,
         model,
         headers: { "Authorization": "Bearer " + key }
       });
       list.push({
-        name: "Gemini (x-goog-api-key)",
+        name: "Gemini personal (x-goog)",
         url: GEMINI_URL,
         model,
         headers: { "x-goog-api-key": key }
       });
+    }
+
+    // 2) Cloudflare Worker (shared site key for all visitors)
+    if (workerUrl) {
       list.push({
-        name: "Gemini (query key)",
-        url: GEMINI_URL + "?key=" + encodeURIComponent(key),
+        name: "MYCELOR Worker",
+        url: workerUrl,
         model,
         headers: {}
       });
